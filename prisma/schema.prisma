@@ -1,0 +1,2029 @@
+// AlloTech Prisma Schema
+// Platform connecting clients with qualified technicians
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ===========================================
+// ENUMS
+// ===========================================
+
+enum UserRole {
+  CLIENT
+  TECHNICIAN
+  AGENT
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  TRIAL
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum LicenseStatus {
+  TRIAL
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum NeedStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum CandidatureStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum NeedUrgency {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum QuotationStatus {
+  DRAFT
+  SENT
+  COUNTER_PROPOSED
+  ACCEPTED // client approved awaiting payment
+  AWAITING_PAYMENT // payment initiated, not yet confirmed
+  PAID // full amount held by AlloTech work can begin
+  REJECTED
+  EXPIRED
+}
+
+enum MissionStatus {
+  PENDING
+  SCHEDULED
+  IN_PROGRESS
+  PENDING_VALIDATION
+  COMPLETED
+  DISPUTED
+  CANCELLED
+}
+
+enum CounterProposalStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  SUPERSEDED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum NotificationType {
+  APPOINTMENT
+  MESSAGE
+  QUOTATION
+  PAYMENT
+  SYSTEM
+  RATING
+  NEED
+  LICENSE
+  MISSION
+  COUNTER_PROPOSAL
+  PROXIMITY_MATCH
+  CHANTIER
+}
+
+enum LicensePlan {
+  BASIC
+  STANDARD
+  PREMIUM
+  ENTERPRISE
+}
+
+enum PaymentProvider {
+  PAWAPAY
+  PAYPAL
+}
+
+enum WalletTransactionType {
+  CANDIDATURE_FEE // -500 XAF when submitting a candidature on a need
+  MISSION_CREDIT // + mission amount when client approves completion
+  PAYOUT // - withdrawal to mobile money
+  REFUND // + refund of candidature fee
+  WALLET_DEPOSIT // + technician top-up via mobile money
+  ADMIN_CREDIT // + manual admin adjustment
+  ADMIN_DEBIT // - manual admin adjustment
+  CANCELLATION_FEE // +/- settlement when a client cancels (travel + diagnosis)
+}
+
+enum MobileMoneyOperator {
+  MTN_MOMO
+  ORANGE_MONEY
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_CUSTOMER
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum TicketCategory {
+  TECHNICAL
+  PAYMENT
+  ACCOUNT
+  SERVICE
+  OTHER
+}
+
+enum KycStatus {
+  NOT_STARTED
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  RESUBMISSION_REQUIRED
+}
+
+enum KycDocumentType {
+  ID_FRONT
+  ID_BACK
+  SELFIE
+  PROOF_OF_ADDRESS
+  PROFESSIONAL_CERT
+  CRIMINAL_RECORD
+}
+
+enum KycDocumentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// ===========================================
+// USER & AUTHENTICATION
+// ===========================================
+
+model User {
+  id           String     @id @default(uuid())
+  // Optional — phone-first signups (mobile) have no email until/unless the
+  // user adds one later. Postgres allows multiple NULLs in a UNIQUE column,
+  // so the index still enforces uniqueness for real addresses.
+  email        String?    @unique
+  passwordHash String?
+  firstName    String
+  lastName     String
+  dateOfBirth  DateTime?
+  phone        String?    @unique
+  profileImage String?
+  role         UserRole   @default(CLIENT)
+  status       UserStatus @default(PENDING_VERIFICATION)
+
+  // OAuth
+  googleId     String? @unique
+  appleId      String? @unique
+  authProvider String  @default("local") // local, google, apple
+
+  // Email verification
+  emailVerified      Boolean   @default(false)
+  emailVerifyToken   String?
+  emailVerifyExpires DateTime?
+
+  // Password reset (legacy token kept for web flow)
+  passwordResetToken   String?
+  passwordResetExpires DateTime?
+
+  // Password reset via OTP (mobile flow)
+  passwordResetOtp         String?
+  passwordResetOtpExpires  DateTime?
+  passwordResetTempToken   String?
+  passwordResetTempExpires DateTime?
+
+  // Timestamps
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  lastLoginAt DateTime?
+
+  // Relations
+  clientProfile        ClientProfile?
+  technicianProfile    TechnicianProfile?
+  technicianEngagement TechnicianEngagement?
+  license              License?
+
+  // As client
+  needsCreated             Need[]         @relation("ClientNeeds")
+  appointmentsAsClient     Appointment[]  @relation("ClientAppointments")
+  ratingsGiven             Rating[]       @relation("RatingsGiven")
+  ratingsReceived          Rating[]       @relation("RatingsReceived")
+  messagesAsSender         Message[]      @relation("MessageSender")
+  messagesAsReceiver       Message[]      @relation("MessageReceiver")
+  notifications            Notification[]
+  refreshTokens            RefreshToken[]
+  favorites                Favorite[]     @relation("ClientFavorites")
+  favoritedBy              Favorite[]     @relation("TechnicianFavorites")
+  paymentsAsClient         Payment[]      @relation("ClientPayments")
+  paymentsAsTechnician     Payment[]      @relation("TechnicianPayments")
+  candidatures             Candidature[]  @relation("TechnicianCandidatures")
+  realizations             Realization[]
+  appointmentsAsTechnician Appointment[]  @relation("TechnicianAppointments")
+  quotations               Quotation[]
+
+  // Missions
+  missionsAsClient     Mission[] @relation("ClientMissions")
+  missionsAsTechnician Mission[] @relation("TechnicianMissions")
+
+  // Team memberships
+  teamMemberships TeamMember[]
+  teamsCreated    Team[]       @relation("TeamCreator")
+
+  // Chantier relations
+  chantiersAsClient   Chantier[]       @relation("ClientChantiers")
+  chantierMemberships ChantierMember[] @relation("ChantierMemberships")
+
+  // Agent relations
+  fieldVisits    FieldVisit[]           @relation("AgentFieldVisits")
+  onboardings    TechnicianOnboarding[] @relation("AgentOnboardings")
+  clientsCreated User[]                 @relation("AgentCreatedClients")
+
+  // Created by agent (for clients registered by an agent)
+  createdByAgentId String?
+  createdByAgent   User?   @relation("AgentCreatedClients", fields: [createdByAgentId], references: [id])
+
+  // KYC
+  kycSubmission       KycSubmission?  @relation("UserKycSubmission")
+  kycReviewsPerformed KycSubmission[] @relation("AdminKycReviews")
+
+  @@index([email])
+  @@index([phone])
+  @@index([googleId])
+  @@index([appleId])
+  @@index([role])
+  @@index([status])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  token     String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  @@index([userId])
+  @@index([token])
+}
+
+// ===========================================
+// FAVORITES
+// ===========================================
+
+model Favorite {
+  id       String @id @default(uuid())
+  clientId String
+  client   User   @relation("ClientFavorites", fields: [clientId], references: [id], onDelete: Cascade)
+
+  technicianId String
+  technician   User   @relation("TechnicianFavorites", fields: [technicianId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([clientId, technicianId])
+  @@index([clientId])
+  @@index([technicianId])
+}
+
+// ===========================================
+// CLIENT PROFILE
+// ===========================================
+
+model ClientProfile {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Location
+  address      String?
+  neighborhood String? // Quartier
+  city         String?
+  latitude     Float?
+  longitude    Float?
+
+  // Preferences
+  preferredLanguage    String  @default("fr")
+  notificationsEnabled Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ===========================================
+// TECHNICIAN PROFILE
+// ===========================================
+
+model TechnicianProfile {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Professional info
+  profession      String
+  specialties     String // JSON array stored as string
+  studies         String?
+  certifications  String? // JSON array stored as string
+  yearsExperience Int     @default(0)
+  bio             String? @db.Text
+
+  // Location
+  address       String?
+  neighborhood  String?
+  city          String?
+  latitude      Float?
+  longitude     Float?
+  serviceRadius Int     @default(10) // in km
+
+  // Verification
+  isVerified          Boolean   @default(false)
+  verifiedAt          DateTime?
+  identityDocumentUrl String?
+
+  // Stats (denormalized for performance)
+  totalJobs          Int   @default(0)
+  completedJobs      Int   @default(0)
+  avgRating          Float @default(0)
+  totalRatings       Int   @default(0)
+  satisfiedClients   Int   @default(0)
+  unsatisfiedClients Int   @default(0)
+
+  // Settings
+  isAvailable   Boolean @default(true)
+  availableFrom String? // Time string "09:00"
+  availableTo   String? // Time string "18:00"
+  workDays      String  @default("[1,2,3,4,5]") // JSON array of day numbers
+
+  // Wallet
+  walletBalance      Float               @default(0)
+  walletTransactions WalletTransaction[]
+  payoutRequests     PayoutRequest[]
+  depositRequests    DepositRequest[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  recommendations Recommendation[] @relation("RecommendedTechnician")
+  recommendedBy   Recommendation[] @relation("RecommenderTechnician")
+
+  @@index([userId])
+  @@index([isVerified])
+  @@index([city])
+  @@index([avgRating])
+}
+
+// ===========================================
+// TECHNICIAN ENGAGEMENT (legal commitment record)
+// ===========================================
+// Captures the moment a technician signed the engagement charter during
+// onboarding. Used as the audit trail for any legal dispute — never edit
+// or delete rows once written.
+model TechnicianEngagement {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Full name the technician typed as a typed signature confirmation.
+  signedName String
+  /// Base64-encoded PNG of the drawn signature (data URL prefix stripped).
+  signatureImage String @db.Text
+  /// Hash of the canonical engagement text the user accepted, in case the
+  /// charter is ever updated — lets us prove which version they signed.
+  documentVersion String @default("v1-2026-05")
+
+  /// Captured context, useful in court.
+  ipAddress String?
+  userAgent String? @db.Text
+
+  acceptedAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([acceptedAt])
+}
+
+// ===========================================
+// LICENSE & PAYMENTS
+// ===========================================
+
+model License {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  status LicenseStatus @default(TRIAL)
+  plan   String        @default("basic") // basic, premium, enterprise
+
+  trialStartDate DateTime?
+  trialEndDate   DateTime?
+  startDate      DateTime?
+  endDate        DateTime?
+
+  autoRenew Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payments Payment[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Payment {
+  id        String   @id @default(uuid())
+  licenseId String?
+  license   License? @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+
+  clientId String?
+  client   User?   @relation("ClientPayments", fields: [clientId], references: [id])
+
+  technicianId String?
+  technician   User?   @relation("TechnicianPayments", fields: [technicianId], references: [id])
+
+  needId String?
+  need   Need?   @relation(fields: [needId], references: [id])
+
+  amount   Decimal       @db.Decimal(10, 2)
+  currency String        @default("XAF")
+  status   PaymentStatus @default(PENDING)
+
+  paymentMethod  String? // stripe, paypal, mobile_money
+  transactionId  String?
+  paymentDetails String? @db.Text // JSON
+
+  paidAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([licenseId])
+  @@index([clientId])
+  @@index([technicianId])
+  @@index([needId])
+  @@index([status])
+}
+
+// ===========================================
+// WALLET TRANSACTIONS
+// ===========================================
+
+model WalletTransaction {
+  id                  String            @id @default(uuid())
+  technicianProfileId String
+  technicianProfile   TechnicianProfile @relation(fields: [technicianProfileId], references: [id], onDelete: Cascade)
+
+  type          WalletTransactionType
+  amount        Float // positive = credit, negative = debit
+  balanceAfter  Float
+  description   String
+  referenceId   String? // needId, missionId, payoutId etc.
+  referenceType String? // 'NEED', 'MISSION', 'PAYOUT'
+
+  createdAt DateTime @default(now())
+
+  @@index([technicianProfileId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model PayoutRequest {
+  id                  String            @id @default(uuid())
+  technicianProfileId String
+  technicianProfile   TechnicianProfile @relation(fields: [technicianProfileId], references: [id], onDelete: Cascade)
+
+  amount      Float
+  currency    String @default("XAF")
+  operator    String // MTN_MOMO_CMR | ORANGE_CMR
+  phoneNumber String
+
+  status          PayoutStatus @default(PENDING)
+  pawapayPayoutId String? // PawaPay payout transaction ID
+  processedAt     DateTime?
+  failureReason   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([technicianProfileId])
+  @@index([status])
+}
+
+enum PayoutStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model DepositRequest {
+  id                  String            @id @default(uuid())
+  technicianProfileId String
+  technicianProfile   TechnicianProfile @relation(fields: [technicianProfileId], references: [id], onDelete: Cascade)
+
+  amount      Float
+  currency    String @default("XAF")
+  operator    String
+  phoneNumber String
+
+  status           DepositStatus @default(PENDING)
+  pawapayDepositId String        @unique
+  completedAt      DateTime?
+  failureReason    String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([technicianProfileId])
+  @@index([status])
+  @@index([pawapayDepositId])
+}
+
+enum DepositStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+// ===========================================
+// NEEDS (SERVICE REQUESTS)
+// ===========================================
+
+model NeedCategory {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  description String?
+  icon        String?
+  imageUrl    String?
+  isActive    Boolean @default(true)
+  order       Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  needs         Need[]
+  subCategories NeedSubCategory[]
+
+  @@index([isActive])
+  @@index([order])
+}
+
+model NeedSubCategory {
+  id         String       @id @default(uuid())
+  categoryId String
+  category   NeedCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  icon        String?
+  isActive    Boolean @default(true)
+  order       Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  needs Need[]
+
+  @@unique([categoryId, name])
+  @@index([categoryId])
+  @@index([isActive])
+}
+
+model Need {
+  id       String @id @default(uuid())
+  clientId String
+  client   User   @relation("ClientNeeds", fields: [clientId], references: [id], onDelete: Cascade)
+
+  categoryId String
+  category   NeedCategory @relation(fields: [categoryId], references: [id])
+
+  subCategoryId String?
+  subCategory   NeedSubCategory? @relation(fields: [subCategoryId], references: [id])
+
+  title       String
+  description String      @db.Text
+  urgency     NeedUrgency @default(NORMAL)
+  status      NeedStatus  @default(OPEN)
+
+  // Location
+  address      String?
+  neighborhood String?
+  city         String?
+  latitude     Float?
+  longitude    Float?
+
+  // Scheduling preferences
+  preferredDate     DateTime?
+  preferredTimeSlot String? // "morning", "afternoon", "evening"
+  flexibleSchedule  Boolean   @default(true)
+
+  // Budget
+  budgetMin Decimal? @db.Decimal(10, 2)
+  budgetMax Decimal? @db.Decimal(10, 2)
+
+  // Images stored as JSON array
+  images String? @db.Text
+
+  // Video of the incident (recorded or uploaded)
+  videoUrl String?
+
+  // Deposit payment (2000 XAF advance)
+  depositPaymentId String?
+
+  publishedAt DateTime?
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  needImages         NeedImage[]
+  candidatures       Candidature[]
+  appointments       Appointment[]
+  quotations         Quotation[]
+  missions           Mission[]
+  payments           Payment[]
+  proximityBroadcast NeedProximityBroadcast?
+
+  @@index([clientId])
+  @@index([categoryId])
+  @@index([subCategoryId])
+  @@index([status])
+  @@index([city])
+  @@index([urgency])
+}
+
+model NeedImage {
+  id     String @id @default(uuid())
+  needId String
+  need   Need   @relation(fields: [needId], references: [id], onDelete: Cascade)
+
+  imageUrl  String
+  caption   String?
+  sortOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@index([needId])
+}
+
+// ===========================================
+// CANDIDATURES & APPOINTMENTS
+// ===========================================
+
+model Candidature {
+  id     String @id @default(uuid())
+  needId String
+  need   Need   @relation(fields: [needId], references: [id], onDelete: Cascade)
+
+  technicianId String
+  technician   User   @relation("TechnicianCandidatures", fields: [technicianId], references: [id], onDelete: Cascade)
+
+  message       String?           @db.Text
+  proposedDate  DateTime?
+  proposedPrice Decimal?          @db.Decimal(10, 2)
+  status        CandidatureStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([needId, technicianId])
+  @@index([needId])
+  @@index([technicianId])
+  @@index([status])
+}
+
+model Appointment {
+  id String @id @default(uuid())
+
+  needId String?
+  need   Need?   @relation(fields: [needId], references: [id])
+
+  clientId String
+  client   User   @relation("ClientAppointments", fields: [clientId], references: [id])
+
+  technicianId String
+  technician   User   @relation("TechnicianAppointments", fields: [technicianId], references: [id])
+
+  scheduledDate DateTime
+  scheduledTime String // "14:00"
+  duration      Int      @default(60) // minutes
+
+  status AppointmentStatus @default(PENDING)
+
+  // Location
+  address   String?
+  latitude  Float?
+  longitude Float?
+
+  notes String? @db.Text
+
+  // Tracking
+  technicianStartedAt DateTime?
+  technicianArrivedAt DateTime?
+  completedAt         DateTime?
+  cancelledAt         DateTime?
+  cancellationReason  String?
+
+  // Real-time location tracking
+  technicianCurrentLat       Float?
+  technicianCurrentLng       Float?
+  technicianCurrentUpdatedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Reverse relation to Mission
+  mission Mission?
+
+  @@index([clientId])
+  @@index([technicianId])
+  @@index([scheduledDate])
+  @@index([status])
+}
+
+// ===========================================
+// QUOTATIONS & REPORTS
+// ===========================================
+
+// Who pays for the materials portion of a quotation/mission.
+//   FULL        → client pays labour + materials through the app.
+//   LABOR_ONLY  → client provides the materials; pays labour only.
+enum PaymentScope {
+  FULL
+  LABOR_ONLY
+}
+
+model Quotation {
+  id String @id @default(uuid())
+
+  needId String
+  need   Need   @relation(fields: [needId], references: [id], onDelete: Cascade)
+
+  technicianId String
+  technician   User   @relation(fields: [technicianId], references: [id])
+
+  // Assessment
+  stateOfWork      String      @db.Text // État des lieux
+  urgencyLevel     NeedUrgency
+  proposedSolution String      @db.Text
+
+  // Materials
+  materials String @db.Text // JSON array of {name, quantity, unitPrice}
+
+  // Pricing
+  laborCost     Decimal @db.Decimal(10, 2)
+  materialsCost Decimal @db.Decimal(10, 2)
+  totalCost     Decimal @db.Decimal(10, 2) // labour + materials (full devis value)
+  currency      String  @default("XAF")
+
+  // Who pays the materials (client choice). Drives the amount actually charged.
+  paymentScope       PaymentScope @default(FULL)
+  // Platform's 5% cut of labour, captured at payment time (audit / reporting).
+  platformCommission Decimal?     @db.Decimal(10, 2)
+  // Net amount credited to the technician (materials + 95% labour for FULL).
+  payoutAmount       Decimal?     @db.Decimal(10, 2)
+
+  status     QuotationStatus @default(DRAFT)
+  validUntil DateTime?
+
+  // Response
+  clientResponse String?   @db.Text
+  respondedAt    DateTime?
+
+  // Payment hold (escrow)
+  heldPaymentId String? // Payment.id of the held funds
+  heldAmount    Decimal? @db.Decimal(10, 2)
+
+  // Signature
+  clientSignature         String?   @db.Text // base64 PNG of drawn signature
+  clientSignedAt          DateTime?
+  signatureToken          String?   @unique // UUID token for signing link
+  signatureTokenExpiresAt DateTime? // token expiry (7 days)
+
+  // Link to mission (for on-site quotes during a mission)
+  missionId String?
+  mission   Mission? @relation("MissionOnSiteQuotations", fields: [missionId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  images           QuotationImage[]
+  counterProposals CounterProposal[]
+  primaryMission   Mission?          @relation("MissionPrimaryQuotation")
+
+  @@index([needId])
+  @@index([technicianId])
+  @@index([status])
+  @@index([missionId])
+}
+
+model QuotationImage {
+  id          String    @id @default(uuid())
+  quotationId String
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  imageUrl String
+  caption  String?
+  type     String  @default("site") // site, material, work
+
+  createdAt DateTime @default(now())
+
+  @@index([quotationId])
+}
+
+// ===========================================
+// REALIZATIONS (PORTFOLIO)
+// ===========================================
+
+model Realization {
+  id           String @id @default(uuid())
+  technicianId String
+  technician   User   @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String? @db.Text
+  imageUrl    String
+  category    String?
+
+  // Before/After images
+  beforeImages String? @db.Text // JSON array
+  afterImages  String? @db.Text // JSON array
+
+  completedAt DateTime?
+  isPublic    Boolean   @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([technicianId])
+  @@index([category])
+}
+
+// ===========================================
+// RATINGS & REVIEWS
+// ===========================================
+
+model Rating {
+  id String @id @default(uuid())
+
+  clientId String
+  client   User   @relation("RatingsGiven", fields: [clientId], references: [id])
+
+  technicianId String
+  technician   User   @relation("RatingsReceived", fields: [technicianId], references: [id])
+
+  // Link to mission (allows multiple ratings per technician across different missions)
+  missionId String?
+  mission   Mission? @relation("MissionRating", fields: [missionId], references: [id])
+
+  // Rating score (1-5)
+  score   Int     @default(5)
+  comment String? @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@unique([clientId, technicianId, missionId])
+  @@index([technicianId])
+  @@index([clientId])
+  @@index([missionId])
+}
+
+// ===========================================
+// MESSAGING
+// ===========================================
+
+model Conversation {
+  id String @id @default(uuid())
+
+  // Participants stored as JSON array of user IDs
+  participantIds String @db.Text
+
+  // Optional link to mission/appointment that triggered this conversation
+  missionId String?  @unique
+  mission   Mission? @relation(fields: [missionId], references: [id])
+
+  lastMessageAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  messages Message[]
+
+  @@index([lastMessageAt])
+  @@index([missionId])
+}
+
+model Message {
+  id String @id @default(uuid())
+
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  senderId String
+  sender   User   @relation("MessageSender", fields: [senderId], references: [id])
+
+  receiverId String
+  receiver   User   @relation("MessageReceiver", fields: [receiverId], references: [id])
+
+  content     String @db.Text
+  messageType String @default("text") // text, image, document, voice
+
+  imageUrl String?
+  fileUrl  String? // URL for document/voice files
+  fileName String? // Original file name
+  fileSize Int? // Size in bytes
+  duration Int? // Voice message duration in seconds
+
+  isRead Boolean   @default(false)
+  readAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([conversationId])
+  @@index([senderId])
+  @@index([receiverId])
+}
+
+// ===========================================
+// NOTIFICATIONS
+// ===========================================
+
+model Notification {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type  NotificationType
+  title String
+  body  String
+  data  String?          @db.Text // JSON
+
+  isRead Boolean   @default(false)
+  readAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+// ===========================================
+// TEAMS (Technician teams for larger projects)
+// ===========================================
+
+model Team {
+  id          String  @id @default(uuid())
+  name        String
+  description String?
+
+  creatorId String
+  creator   User   @relation("TeamCreator", fields: [creatorId], references: [id])
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members TeamMember[]
+
+  @@index([creatorId])
+}
+
+model TeamMember {
+  id     String @id @default(uuid())
+  teamId String
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  role     String   @default("member") // leader, member
+  joinedAt DateTime @default(now())
+
+  @@unique([teamId, userId])
+  @@index([teamId])
+  @@index([userId])
+}
+
+// ===========================================
+// RECOMMENDATIONS
+// ===========================================
+
+model Recommendation {
+  id String @id @default(uuid())
+
+  recommenderId String
+  recommender   TechnicianProfile @relation("RecommenderTechnician", fields: [recommenderId], references: [id])
+
+  recommendedId String
+  recommended   TechnicianProfile @relation("RecommendedTechnician", fields: [recommendedId], references: [id])
+
+  reason String? @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@unique([recommenderId, recommendedId])
+  @@index([recommendedId])
+}
+
+// ===========================================
+// ADVERTISEMENTS
+// ===========================================
+
+model Advertisement {
+  id          String  @id @default(uuid())
+  title       String
+  description String? @db.Text
+  imageUrl    String
+  linkUrl     String?
+
+  targetRoles String @default("[\"CLIENT\",\"TECHNICIAN\"]") // JSON array
+
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean  @default(true)
+
+  impressions Int @default(0)
+  clicks      Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+  @@index([startDate])
+  @@index([endDate])
+}
+
+// ===========================================
+// PRODUCT & CATEGORY (Standalone)
+// ===========================================
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?  @db.Text
+  icon        String?
+  imageUrl    String?
+  isActive    Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // For hierarchy
+  parentId String?
+  parent   Category?  @relation("CategoryToCategory", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryToCategory")
+
+  // Relations
+  products        Product[]
+  partnerProducts PartnerProduct[]
+
+  @@index([isActive])
+  @@index([order])
+}
+
+model Product {
+  id          String  @id @default(uuid())
+  name        String
+  slug        String  @unique
+  description String? @db.Text
+  price       Decimal @db.Decimal(10, 2)
+  currency    String  @default("XAF")
+  stock       Int     @default(0)
+  images      String? @db.Text // JSON array of image URLs
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  isActive   Boolean @default(true)
+  isFeatured Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([isActive])
+  @@index([isFeatured])
+}
+
+// ===========================================
+// PARTNER PRODUCTS (for technicians)
+// ===========================================
+
+model PartnerProduct {
+  id          String  @id @default(uuid())
+  name        String
+  description String? @db.Text
+  imageUrl    String?
+
+  partnerName String
+  price       Decimal @db.Decimal(10, 2)
+  currency    String  @default("XAF")
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  isAvailable Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([isAvailable])
+}
+
+// ===========================================
+// SUPPORT / HELP
+// ===========================================
+
+model SupportTicket {
+  id     String @id @default(uuid())
+  userId String
+
+  subject     String
+  description String @db.Text
+  category    String // technical, payment, account, other
+
+  status   String @default("open") // open, in_progress, resolved, closed
+  priority String @default("normal") // low, normal, high
+
+  assignedTo String? // Manager/Admin ID
+
+  resolvedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  responses SupportResponse[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model SupportResponse {
+  id       String        @id @default(uuid())
+  ticketId String
+  ticket   SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  responderId String
+  message     String  @db.Text
+  isInternal  Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([ticketId])
+}
+
+// ===========================================
+// SYSTEM SETTINGS
+// ===========================================
+
+model SystemSetting {
+  id          String  @id @default(uuid())
+  key         String  @unique
+  value       String  @db.Text
+  type        String  @default("string") // string, number, boolean, json
+  category    String  @default("general") // general, payments, notifications, features
+  description String?
+  isPublic    Boolean @default(false) // Can be read without auth
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+  @@index([isPublic])
+}
+
+// ===========================================
+// PUSH NOTIFICATION TOKENS
+// ===========================================
+
+model DeviceToken {
+  id     String @id @default(uuid())
+  userId String
+
+  token      String  @unique
+  platform   String // ios, android, web
+  deviceInfo String? @db.Text // JSON with device details
+
+  isActive   Boolean  @default(true)
+  lastUsedAt DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([token])
+  @@index([isActive])
+}
+
+// ===========================================
+// FEATURED TECHNICIANS (Manager Module)
+// ===========================================
+
+model FeaturedTechnician {
+  id           String @id @default(uuid())
+  technicianId String
+
+  featuredBy String // Manager ID who featured
+  reason     String?
+
+  startDate DateTime  @default(now())
+  endDate   DateTime?
+
+  position Int     @default(0) // Display order
+  isActive Boolean @default(true)
+
+  impressions Int @default(0)
+  clicks      Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([technicianId])
+  @@index([isActive])
+  @@index([startDate])
+}
+
+// ===========================================
+// FILE UPLOADS
+// ===========================================
+
+model Upload {
+  id     String  @id @default(uuid())
+  userId String? // Uploader
+
+  filename     String
+  originalName String
+  mimeType     String
+  size         Int // bytes
+
+  path String // Storage path
+  url  String? // Public URL if available
+
+  provider String  @default("local") // local, s3, cloudinary
+  bucket   String? // For cloud storage
+
+  type       String  @default("general") // profile, need, realization, document, quotation
+  entityId   String? // Related entity ID
+  entityType String? // Related entity type
+
+  isPublic Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([type])
+  @@index([entityId])
+}
+
+// ===========================================
+// ACTIVITY LOGS (Audit Trail)
+// ===========================================
+
+model ActivityLog {
+  id     String  @id @default(uuid())
+  userId String? // Actor (null for system actions)
+
+  action     String // create, update, delete, login, logout, etc.
+  entityType String // User, Need, Appointment, etc.
+  entityId   String?
+
+  description String?
+  metadata    String? @db.Text // JSON with additional data
+
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([entityType])
+  @@index([createdAt])
+}
+
+// ===========================================
+// LICENSE HISTORY
+// ===========================================
+
+model LicenseHistory {
+  id        String @id @default(uuid())
+  licenseId String
+
+  action     String // created, activated, renewed, expired, cancelled, upgraded, downgraded
+  fromStatus String?
+  toStatus   String
+  fromPlan   String?
+  toPlan     String?
+
+  paymentId String? // Related payment if any
+  notes     String?
+
+  performedBy String? // Admin/System
+
+  createdAt DateTime @default(now())
+
+  @@index([licenseId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+// ===========================================
+// PAYMENT TRANSACTIONS (Detailed tracking)
+// ===========================================
+
+model PaymentTransaction {
+  id        String @id @default(uuid())
+  paymentId String
+
+  type     String // deposit, payout, refund, fee
+  provider String // pawapay, paypal
+
+  externalId String? // Provider's transaction ID
+  status     String // pending, processing, completed, failed
+
+  amount   Decimal @db.Decimal(10, 2)
+  currency String  @default("XAF")
+
+  // For mobile money
+  phoneNumber String?
+  operator    String? // mtn_momo, orange_money
+
+  // For PayPal
+  paypalOrderId   String?
+  paypalCaptureId String?
+
+  // Response data
+  providerResponse String? @db.Text // JSON
+  errorMessage     String?
+
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([paymentId])
+  @@index([externalId])
+  @@index([status])
+  @@index([provider])
+}
+
+// ===========================================
+// TECHNICIAN PAYOUTS
+// ===========================================
+
+model TechnicianPayout {
+  id           String @id @default(uuid())
+  technicianId String
+
+  amount   Decimal @db.Decimal(10, 2)
+  currency String  @default("XAF")
+
+  provider    String // pawapay
+  phoneNumber String
+  operator    String // mtn_momo, orange_money
+
+  status String @default("pending") // pending, processing, completed, failed
+
+  externalId       String? // PawaPay payout ID
+  providerResponse String? @db.Text
+  errorMessage     String?
+
+  // Related job/appointments
+  relatedJobs String? @db.Text // JSON array of appointment IDs
+
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([technicianId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ===========================================
+// WEBHOOKS LOG
+// ===========================================
+
+model WebhookLog {
+  id       String @id @default(uuid())
+  provider String // pawapay, paypal
+  event    String // Event type
+
+  payload String  @db.Text // Raw payload
+  headers String? @db.Text // Request headers
+
+  status       String  @default("received") // received, processed, failed
+  errorMessage String?
+
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([provider])
+  @@index([event])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ===========================================
+// MISSIONS (Need → Quotation Signed → Mission OR Appointment Started → Mission)
+// ===========================================
+
+model Mission {
+  id String @id @default(uuid())
+
+  needId String?
+  need   Need?   @relation(fields: [needId], references: [id])
+
+  quotationId String?    @unique
+  quotation   Quotation? @relation("MissionPrimaryQuotation", fields: [quotationId], references: [id])
+
+  appointmentId String?      @unique
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id])
+
+  clientId String
+  client   User   @relation("ClientMissions", fields: [clientId], references: [id])
+
+  technicianId String
+  technician   User   @relation("TechnicianMissions", fields: [technicianId], references: [id])
+
+  status MissionStatus @default(PENDING)
+
+  // Scheduling
+  scheduledDate DateTime?
+  scheduledTime String? // "14:00"
+
+  // §6.2 — RDV timing: when the pre-appointment reminder was sent (avoids dupes)
+  reminderSentAt DateTime?
+
+  // Lifecycle timestamps
+  startedAt          DateTime?
+  completedAt        DateTime?
+  cancelledAt        DateTime?
+  cancellationReason String?   @db.Text
+
+  // Both-party validation
+  technicianValidatedAt DateTime?
+  clientValidatedAt     DateTime?
+  technicianNotes       String?   @db.Text
+  clientNotes           String?   @db.Text
+
+  // Location (from need)
+  address   String?
+  latitude  Float?
+  longitude Float?
+
+  // Payment (candidature-based missions)
+  proposedAmount Decimal?  @db.Decimal(10, 2)
+  heldPaymentId  String?
+  heldAmount     Decimal?  @db.Decimal(10, 2)
+  clientPaidAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  documents            MissionDocument[]
+  onSiteQuotations Quotation[]       @relation("MissionOnSiteQuotations")
+  ratings              Rating[]          @relation("MissionRating")
+  conversation         Conversation?
+
+  @@index([needId])
+  @@index([clientId])
+  @@index([technicianId])
+  @@index([appointmentId])
+  @@index([status])
+}
+
+model MissionDocument {
+  id        String  @id @default(uuid())
+  missionId String
+  mission   Mission @relation(fields: [missionId], references: [id], onDelete: Cascade)
+
+  uploadedBy String // userId of uploader
+
+  fileUrl  String
+  fileName String
+  fileType String // image, pdf, document, video
+  caption  String?
+
+  createdAt DateTime @default(now())
+
+  @@index([missionId])
+  @@index([uploadedBy])
+}
+
+// ===========================================
+// COUNTER-PROPOSALS (Quotation Negotiation)
+// ===========================================
+
+model CounterProposal {
+  id String @id @default(uuid())
+
+  quotationId String
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  proposedBy   String // userId
+  proposerRole String // "CLIENT" or "TECHNICIAN"
+
+  // Proposed changes
+  proposedTotal     Decimal? @db.Decimal(10, 2)
+  proposedLabor     Decimal? @db.Decimal(10, 2)
+  proposedMaterials String?  @db.Text // JSON array of {name, quantity, unitPrice}
+  message           String?  @db.Text
+
+  status          CounterProposalStatus @default(PENDING)
+  respondedAt     DateTime?
+  responseMessage String?               @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([quotationId])
+  @@index([proposedBy])
+  @@index([status])
+}
+
+// ===========================================
+// PROXIMITY MATCHING (Need Broadcasting)
+// ===========================================
+
+model NeedProximityBroadcast {
+  id     String @id @default(uuid())
+  needId String @unique
+  need   Need   @relation(fields: [needId], references: [id], onDelete: Cascade)
+
+  currentRadius  Int      @default(5) // km
+  maxRadius      Int      @default(50) // km
+  expandEvery    Int      @default(20) // minutes
+  lastExpandedAt DateTime @default(now())
+  isActive       Boolean  @default(true)
+
+  // JSON array of technician IDs already notified
+  notifiedTechnicianIds String @default("[]") @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+  @@index([lastExpandedAt])
+}
+
+// ===========================================
+// FIELD VISITS (Agent Module)
+// ===========================================
+
+enum FieldVisitStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum FieldVisitOutcome {
+  INTERESTED
+  NOT_INTERESTED
+  FOLLOW_UP
+  ONBOARDED
+}
+
+model FieldVisit {
+  id      String @id @default(uuid())
+  agentId String
+  agent   User   @relation("AgentFieldVisits", fields: [agentId], references: [id], onDelete: Cascade)
+
+  // Location
+  address      String?
+  city         String
+  neighborhood String
+  latitude     Float?
+  longitude    Float?
+
+  // Zone planning
+  zone       String? // Named zone/sector for grouping
+  routeOrder Int? // Order within a planned route
+
+  status  FieldVisitStatus   @default(PLANNED)
+  outcome FieldVisitOutcome?
+  notes   String?            @db.Text
+
+  // Timestamps
+  scheduledAt DateTime
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  // GPS tracking
+  checkinLat  Float?
+  checkinLng  Float?
+  checkinAt   DateTime?
+  checkoutLat Float?
+  checkoutLng Float?
+  checkoutAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Onboardings done during this campaign (one-to-many)
+  onboardings TechnicianOnboarding[] @relation("CampaignOnboardings")
+
+  @@index([agentId])
+  @@index([status])
+  @@index([scheduledAt])
+  @@index([city])
+  @@index([zone])
+}
+
+// ===========================================
+// TECHNICIAN ONBOARDING (Agent Module)
+// ===========================================
+
+enum TechOnboardingStatus {
+  PENDING
+  COMPLETED
+  REJECTED
+}
+
+model TechnicianOnboarding {
+  id      String @id @default(uuid())
+  agentId String
+  agent   User   @relation("AgentOnboardings", fields: [agentId], references: [id], onDelete: Cascade)
+
+  // Technician info
+  technicianName  String
+  technicianPhone String
+  technicianEmail String?
+  profession      String
+  specialties     String? @db.Text // JSON array
+  yearsExperience Int?
+
+  // Location
+  city         String
+  neighborhood String
+  address      String?
+
+  // Status tracking
+  status TechOnboardingStatus @default(PENDING)
+  notes  String?              @db.Text
+
+  // Documents (optional JSON array of {name, url, uploadedAt})
+  documents String? @db.Text
+
+  // Linked user account (created upon completion)
+  technicianUserId String? @unique
+
+  // Rejection
+  rejectionReason String?
+
+  // Timestamps
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Linked campaign
+  fieldVisit   FieldVisit? @relation("CampaignOnboardings", fields: [fieldVisitId], references: [id])
+  fieldVisitId String?
+
+  @@index([agentId])
+  @@index([status])
+  @@index([city])
+  @@index([technicianPhone])
+  @@index([fieldVisitId])
+}
+
+// ===========================================
+// REPORTING CACHE (For performance)
+// ===========================================
+
+model ReportCache {
+  id         String @id @default(uuid())
+  reportType String // dashboard, revenue, users, etc.
+  period     String // daily, weekly, monthly
+  dateKey    String // e.g., "2024-01", "2024-W15"
+
+  data String @db.Text // JSON cached data
+
+  generatedAt DateTime @default(now())
+  expiresAt   DateTime
+
+  @@unique([reportType, period, dateKey])
+  @@index([expiresAt])
+}
+
+// ===========================================
+// CHANTIER (Long-term Construction Projects)
+// ===========================================
+
+enum ChantierStatus {
+  DRAFT
+  PLANNING
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum ChantierTier {
+  BASIC
+  STANDARD
+  ENTERPRISE
+}
+
+enum ChantierMemberStatus {
+  INVITED
+  ACCEPTED
+  DECLINED
+  REMOVED
+}
+
+enum ChantierPhaseStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  SKIPPED
+}
+
+enum ChantierExpenseCategory {
+  MATERIALS
+  LABOR
+  TRANSPORT
+  EQUIPMENT_RENTAL
+  PERMITS
+  MISCELLANEOUS
+}
+
+model Chantier {
+  id String @id @default(uuid())
+
+  clientId String
+  client   User   @relation("ClientChantiers", fields: [clientId], references: [id])
+
+  title       String
+  description String         @db.Text
+  status      ChantierStatus @default(DRAFT)
+  tier        ChantierTier   @default(BASIC)
+  specialty   String? // Free-form specialty hint (e.g. "Plomberie")
+
+  // Location
+  address      String?
+  neighborhood String?
+  city         String?
+  latitude     Float?
+  longitude    Float?
+
+  // Budget (XAF)
+  totalBudget Decimal @db.Decimal(12, 2)
+  currency    String  @default("XAF")
+
+  // Scheduling
+  expectedStartDate DateTime?
+  expectedEndDate   DateTime?
+  actualStartDate   DateTime?
+  actualEndDate     DateTime?
+
+  // Denormalized for performance
+  totalSpent      Decimal @default(0) @db.Decimal(12, 2)
+  progressPercent Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  members   ChantierMember[]
+  phases    ChantierPhase[]
+  expenses  ChantierExpense[]
+  documents ChantierDocument[]
+  notes     ChantierNote[]
+
+  @@index([clientId])
+  @@index([status])
+  @@index([city])
+}
+
+model ChantierMember {
+  id         String   @id @default(uuid())
+  chantierId String
+  chantier   Chantier @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation("ChantierMemberships", fields: [userId], references: [id])
+
+  specialty String
+  role      String               @default("worker") // "supervisor" | "worker"
+  status    ChantierMemberStatus @default(INVITED)
+
+  // Compensation
+  dailyRate  Decimal? @db.Decimal(10, 2)
+  fixedPrice Decimal? @db.Decimal(10, 2)
+
+  invitedAt   DateTime  @default(now())
+  respondedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([chantierId, userId])
+  @@index([chantierId])
+  @@index([userId])
+  @@index([status])
+}
+
+model ChantierPhase {
+  id         String   @id @default(uuid())
+  chantierId String
+  chantier   Chantier @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?             @db.Text
+  status      ChantierPhaseStatus @default(PLANNED)
+  sortOrder   Int                 @default(0)
+
+  // Scheduling
+  expectedStartDate DateTime?
+  expectedEndDate   DateTime?
+  actualStartDate   DateTime?
+  actualEndDate     DateTime?
+
+  // Budget allocation for this phase
+  budgetAllocated Decimal? @db.Decimal(12, 2)
+
+  // Progress (0-100)
+  progressPercent Int @default(0)
+
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  expenses ChantierExpense[]
+
+  @@index([chantierId])
+  @@index([status])
+  @@index([sortOrder])
+}
+
+model ChantierExpense {
+  id         String   @id @default(uuid())
+  chantierId String
+  chantier   Chantier @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+
+  phaseId String?
+  phase   ChantierPhase? @relation(fields: [phaseId], references: [id])
+
+  recordedBy String
+
+  description String
+  amount      Decimal                 @db.Decimal(10, 2)
+  currency    String                  @default("XAF")
+  category    ChantierExpenseCategory @default(MATERIALS)
+
+  receiptUrl  String?
+  expenseDate DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([chantierId])
+  @@index([phaseId])
+  @@index([recordedBy])
+  @@index([category])
+}
+
+model ChantierDocument {
+  id         String   @id @default(uuid())
+  chantierId String
+  chantier   Chantier @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+
+  uploadedBy String
+
+  fileUrl  String
+  fileName String
+  fileType String // image, pdf, plan, receipt, video
+  caption  String?
+
+  createdAt DateTime @default(now())
+
+  @@index([chantierId])
+  @@index([uploadedBy])
+}
+
+model ChantierNote {
+  id         String   @id @default(uuid())
+  chantierId String
+  chantier   Chantier @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+
+  authorId String
+  content  String @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@index([chantierId])
+  @@index([authorId])
+  @@index([createdAt])
+}
+
+// ===========================================
+// KYC (Know Your Customer) — Technician verification
+// ===========================================
+
+model KycSubmission {
+  id           String @id @default(uuid())
+  technicianId String @unique
+  technician   User   @relation("UserKycSubmission", fields: [technicianId], references: [id], onDelete: Cascade)
+
+  status KycStatus @default(NOT_STARTED)
+
+  // Legal info captured at submission time
+  legalFirstName String?
+  legalLastName  String?
+  dateOfBirth    DateTime?
+  nationality    String?
+  idNumber       String?
+  addressLine    String?
+  city           String?
+
+  // Lifecycle
+  submittedAt DateTime?
+  reviewedAt  DateTime?
+  reviewedBy  String?
+  reviewer    User?     @relation("AdminKycReviews", fields: [reviewedBy], references: [id])
+  adminNotes  String?   @db.Text
+
+  documents KycDocument[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([reviewedBy])
+  @@index([submittedAt])
+}
+
+model KycDocument {
+  id           String        @id @default(uuid())
+  submissionId String
+  submission   KycSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  type     KycDocumentType
+  fileUrl  String
+  fileName String?
+  mimeType String?
+  size     Int?
+
+  status          KycDocumentStatus @default(PENDING)
+  rejectionReason String?
+
+  uploadedAt DateTime  @default(now())
+  reviewedAt DateTime?
+
+  @@unique([submissionId, type])
+  @@index([submissionId])
+  @@index([status])
+}
