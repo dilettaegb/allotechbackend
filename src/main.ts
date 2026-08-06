@@ -2,12 +2,17 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe, VersioningType, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 
 async function bootstrap() {
+
+  
+
+
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule, {
     logger: ['error', 'warn', 'log', 'debug', 'verbose'],
@@ -15,13 +20,34 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService);
 
+  // Security headers
+  app.use(helmet());
+
+  if (!configService.get('JWT_SECRET')) {
+    throw new Error('FATAL: JWT_SECRET environment variable is required');
+  }
+
   // Enable CORS
-  app.enableCors({
-    origin: true,
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
-  });
+   const allowedOrigins = configService.get('CORS_ORIGINS')?.split(',') || [];
+     app.enableCors({
+       origin: (origin, callback) => {
+         if (!origin || allowedOrigins.includes(origin)) {
+           callback(null, true);
+         } else {
+           callback(new Error('CORS not allowed'));
+         }
+       },
+       credentials: true,
+       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+       allowedHeaders: ['Content-Type', 'Authorization'],
+     });
+
+  // app.enableCors({
+  //   origin: true,
+  //   credentials: true,
+  //   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  //   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  // });
 
   // API versioning
   app.setGlobalPrefix('api');

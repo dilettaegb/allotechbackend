@@ -192,7 +192,7 @@ export class CandidaturesService {
         include: candidatureInclude,
       });
     } else {
-      // ---- Wallet: deduct 500 XAF candidature fee ----
+      // ---- Wallet: deduct 500 XAF candidature fee (atomic) ----
       const profile = technician.technicianProfile!;
 
       if (profile.walletBalance < CANDIDATURE_FEE) {
@@ -201,11 +201,27 @@ export class CandidaturesService {
         );
       }
 
-      const newBalance = profile.walletBalance - CANDIDATURE_FEE;
       feeCharged = CANDIDATURE_FEE;
 
-      [candidature] = await this.prisma.$transaction([
-        this.prisma.candidature.create({
+      candidature = await this.prisma.$transaction(async (tx) => {
+        // Atomic debit prevents double-spend race condition
+        const debitResult = await tx.$executeRaw`
+          UPDATE "TechnicianProfile"
+          SET "walletBalance" = "walletBalance" - ${CANDIDATURE_FEE}
+          WHERE id = ${profile.id}
+          AND "walletBalance" >= ${CANDIDATURE_FEE}
+        `;
+        if (debitResult === 0) {
+          throw new BadRequestException('Solde insuffisant (opération concurrente détectée)');
+        }
+
+        const updated = await tx.technicianProfile.findUnique({
+          where: { id: profile.id },
+          select: { walletBalance: true },
+        });
+        const newBalance = updated!.walletBalance;
+
+        const created = await tx.candidature.create({
           data: {
             needId: dto.needId,
             technicianId,
@@ -215,12 +231,9 @@ export class CandidaturesService {
             status: 'PENDING',
           },
           include: candidatureInclude,
-        }),
-        this.prisma.technicianProfile.update({
-          where: { id: profile.id },
-          data: { walletBalance: newBalance },
-        }),
-        this.prisma.walletTransaction.create({
+        });
+
+        await tx.walletTransaction.create({
           data: {
             technicianProfileId: profile.id,
             type: 'CANDIDATURE_FEE',
@@ -230,8 +243,10 @@ export class CandidaturesService {
             referenceId: dto.needId,
             referenceType: 'need',
           },
-        }),
-      ]);
+        });
+
+        return created;
+      });
     }
 
     // Notify client about new candidature
@@ -520,45 +535,54 @@ export class CandidaturesService {
     //      tech confirmation step.
     // Acceptance therefore needs nothing more than `response: ACCEPTED`.
 
-    // If accepting, reject all other pending candidatures for this need
-    if (newStatus === 'ACCEPTED') {
-      await this.prisma.candidature.updateMany({
-        where: {
-          needId: candidature.needId,
-          id: { not: candidatureId },
-          status: 'PENDING',
-        },
-        data: { status: 'REJECTED' },
-      });
+    // Atomic transaction to prevent double-acceptance race condition (AUD-032)
+    const updated = await this.prisma.$transaction(async (tx) => {
+      if (newStatus === 'ACCEPTED') {
+        // Check no candidature is already accepted for this need
+        const alreadyAccepted = await tx.candidature.findFirst({
+          where: { needId: candidature.needId, status: 'ACCEPTED' },
+        });
+        if (alreadyAccepted) {
+          throw new BadRequestException('Une candidature a déjà été acceptée pour ce besoin');
+        }
 
-      // Update need status to IN_PROGRESS
-      await this.prisma.need.update({
-        where: { id: candidature.needId },
-        data: { status: 'IN_PROGRESS' },
-      });
-    }
+        await tx.candidature.updateMany({
+          where: {
+            needId: candidature.needId,
+            id: { not: candidatureId },
+            status: 'PENDING',
+          },
+          data: { status: 'REJECTED' },
+        });
 
-    const updated = await this.prisma.candidature.update({
-      where: { id: candidatureId },
-      data: { status: newStatus },
-      include: {
-        technician: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            profileImage: true,
-            phone: true,
+        await tx.need.update({
+          where: { id: candidature.needId },
+          data: { status: 'IN_PROGRESS' },
+        });
+      }
+
+      return tx.candidature.update({
+        where: { id: candidatureId },
+        data: { status: newStatus },
+        include: {
+          technician: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              profileImage: true,
+              phone: true,
+            },
+          },
+          need: {
+            select: {
+              id: true,
+              title: true,
+            },
           },
         },
-        need: {
-          select: {
-            id: true,
-            title: true,
-          },
-        },
-      },
-    });
+      });
+    }, { isolationLevel: 'Serializable' });
 
     // Auto-create mission when candidature is accepted. We deliberately do
     // NOT forward dto.proposedDate / dto.proposedTime — the mission service

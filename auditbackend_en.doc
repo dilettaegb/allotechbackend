@@ -1,0 +1,597 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:w="urn:schemas-microsoft-com:office:word"
+xmlns:m="http://schemas.microsoft.com/office/2004/12/omml"
+xmlns="http://www.w3.org/TR/REC-html40">
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=utf-8">
+<meta name=ProgId content=Word.Document>
+<meta name=Generator content="Microsoft Word 15">
+<meta name=Originator content="Microsoft Word 15">
+<!--[if gte mso 9]><xml>
+ <o:DocumentProperties>
+  <o:Author>Duc Aminou</o:Author>
+  <o:Template>Normal</o:Template>
+  <o:LastAuthor>Duc Aminou</o:LastAuthor>
+  <o:Revision>1</o:Revision>
+  <o:TotalTime>1</o:TotalTime>
+  <o:Created>2026-07-25T12:10:00Z</o:Created>
+  <o:LastSaved>2026-07-25T12:10:00Z</o:LastSaved>
+  <o:Pages>9</o:Pages>
+  <o:Words>1700</o:Words>
+  <o:Characters>9500</o:Characters>
+  <o:Version>16.00</o:Version>
+ </o:DocumentProperties>
+ <o:OfficeDocumentSettings>
+  <o:AllowPNG/>
+ </o:OfficeDocumentSettings>
+</xml><![endif]-->
+<!--[if gte mso 9]><xml>
+ <w:WordDocument>
+  <w:View>Print</w:View>
+  <w:SpellingState>Clean</w:SpellingState>
+  <w:GrammarState>Clean</w:GrammarState>
+  <w:TrackMoves>false</w:TrackMoves>
+  <w:TrackFormatting/>
+  <w:ValidateAgainstSchemas/>
+  <w:SaveIfXMLInvalid>false</w:SaveIfXMLInvalid>
+  <w:IgnoreMixedContent>false</w:IgnoreMixedContent>
+  <w:AlwaysShowPlaceholderText>false</w:AlwaysShowPlaceholderText>
+  <w:DoNotPromoteQF/>
+  <w:LidThemeOther>EN-US</w:LidThemeOther>
+  <w:LidThemeAsian>X-NONE</w:LidThemeAsian>
+  <w:LidThemeComplexScript>X-NONE</w:LidThemeComplexScript>
+  <w:Compatibility>
+   <w:BreakWrappedTables/>
+   <w:SplitPgBreakAndParaMark/>
+  </w:Compatibility>
+ </w:WordDocument>
+</xml><![endif]-->
+<style>
+<!--
+ /* Font Definitions */
+ @font-face
+	{font-family:Calibri;
+	panose-1:2 15 5 2 2 2 4 3 2 4;
+	mso-font-charset:0;
+	mso-generic-font-family:swiss;
+	mso-font-pitch:variable;}
+ /* Style Definitions */
+ p.MsoNormal, li.MsoNormal, div.MsoNormal
+	{mso-style-unhide:no;
+	mso-style-qformat:yes;
+	margin:0cm;
+	margin-bottom:.0001pt;
+	mso-pagination:widow-orphan;
+	font-size:11.0pt;
+	font-family:"Calibri",sans-serif;}
+h1
+	{mso-style-priority:9;
+	mso-style-unhide:no;
+	mso-style-qformat:yes;
+	margin-top:30.0pt;
+	margin-right:0cm;
+	margin-bottom:12.0pt;
+	margin-left:0cm;
+	mso-pagination:widow-orphan;
+	border:none;
+	mso-border-bottom-alt:solid #1B2A4A 2.25pt;
+	padding:0cm;
+	mso-padding-alt:0cm 0cm 8.0pt 0cm;
+	font-size:22.0pt;
+	font-family:"Calibri",sans-serif;
+	color:#1B2A4A;}
+h2
+	{mso-style-priority:9;
+	mso-style-unhide:no;
+	mso-style-qformat:yes;
+	margin-top:22.5pt;
+	margin-right:0cm;
+	margin-bottom:8.0pt;
+	margin-left:0cm;
+	mso-pagination:widow-orphan;
+	border:none;
+	mso-border-bottom-alt:solid #BDC3C7 .75pt;
+	padding:0cm;
+	mso-padding-alt:0cm 0cm 5.0pt 0cm;
+	font-size:16.0pt;
+	font-family:"Calibri",sans-serif;
+	color:#2C3E50;}
+h3
+	{mso-style-priority:9;
+	mso-style-unhide:no;
+	mso-style-qformat:yes;
+	margin-top:15.0pt;
+	margin-right:0cm;
+	margin-bottom:6.0pt;
+	margin-left:0cm;
+	mso-pagination:widow-orphan;
+	font-size:13.0pt;
+	font-family:"Calibri",sans-serif;
+	color:#34495E;}
+@page WordSection1
+	{size:595.3pt 841.9pt;
+	margin:70.85pt 70.85pt 70.85pt 70.85pt;
+	mso-header-margin:35.4pt;
+	mso-footer-margin:35.4pt;
+	mso-paper-source:0;}
+div.WordSection1
+	{page:WordSection1;}
+-->
+</style>
+</head>
+
+<body lang=EN-US style='tab-interval:35.4pt;margin-left:70.9pt;margin-top:70.9pt;
+margin-right:70.9pt;margin-bottom:70.9pt'>
+
+<div class=WordSection1>
+
+<p class=MsoNormal align=center style='margin-top:120pt;margin-bottom:12.0pt;text-align:center'>
+<b><span style='font-size:28.0pt;color:#1B2A4A'>AUDIT REPORT</span></b></p>
+
+<p class=MsoNormal align=center style='text-align:center'>
+<span style='font-size:16.0pt;color:#555555'>Backend Infrastructure - AlloTech Platform</span></p>
+
+<p class=MsoNormal align=center style='margin-top:40pt;text-align:center'>
+<span style='font-size:12.0pt;color:#777777'>July 25, 2026</span></p>
+
+<p class=MsoNormal align=center style='margin-top:60pt;text-align:center'>
+<b><span style='font-size:11.0pt;color:#C0392B;border:solid #C0392B 1.5pt;padding:6.0pt 15.0pt'>CONFIDENTIAL - EXECUTIVE MANAGEMENT ONLY</span></b></p>
+
+<br clear=all style='page-break-before:always'>
+
+<h1><span style='font-family:"Calibri",sans-serif'>1. Context</span></h1>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'>
+<span style='font-family:"Calibri",sans-serif'>A comprehensive audit of the AlloTech platform server infrastructure was conducted on July 25, 2026. This audit covers all systems that manage:</span></p>
+
+<ul style='margin-top:0cm' type=disc>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>User accounts (clients and technicians)</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Financial transactions (Mobile Money and PayPal payments)</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Technician wallets (deposit/withdrawal)</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Service requests and applications</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Messaging between users</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>GPS tracking of interventions</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Identity verification (KYC)</span></li>
+</ul>
+
+<p class=MsoNormal style='margin-top:12.0pt;margin-bottom:6.0pt'>
+<span style='font-family:"Calibri",sans-serif'>This document presents findings intended for executive management. It does not go into technical detail but identifies the major risks to the company, its finances, and its users.</span></p>
+
+<h1><span style='font-family:"Calibri",sans-serif'>2. Overall Verdict</span></h1>
+
+<p class=MsoNormal align=center style='margin-top:20pt;margin-bottom:4pt;text-align:center;background:#FDEDEC;border:solid #E74C3C 1.5pt;padding:15.0pt'>
+<b><span style='font-size:36.0pt;color:#C0392B'>4.5 / 10</span></b></p>
+
+<p class=MsoNormal align=center style='margin-bottom:20pt;text-align:center;background:#FDEDEC;border:solid #E74C3C 1.5pt;border-top:none;padding:0pt 15.0pt 15.0pt 15.0pt'>
+<span style='font-size:12.0pt;color:#555555'>Application Maturity Score</span></p>
+
+<p class=MsoNormal style='margin-top:15pt;margin-bottom:15pt;background:#FDEDEC;border:solid #E74C3C .75pt;padding:15.0pt'>
+<b><span style='font-family:"Calibri",sans-serif;color:#C0392B'>VERDICT: The application is NOT ready for commercial production in its current state. The identified flaws expose the company to direct financial losses, personal data breaches, and legal risks.</span></b></p>
+
+<h1><span style='font-family:"Calibri",sans-serif'>3. Major Issues Identified</span></h1>
+
+<h2><span style='font-family:"Calibri",sans-serif'>3.1 User Account Security Compromised</span></h2>
+
+<p class=MsoNormal style='margin-top:10pt;margin-bottom:4pt;background:#FDEDEC;border:none;border-left:solid #E74C3C 4.5pt;padding:11.0pt 15.0pt 0pt 15.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Risk: Any user's identity can be impersonated</span></b></p>
+
+<p class=MsoNormal style='margin-bottom:10pt;background:#FDEDEC;border:none;border-left:solid #E74C3C 4.5pt;padding:0pt 15.0pt 11.0pt 15.0pt'>
+<span style='font-size:10.5pt;font-family:"Calibri",sans-serif;color:#555555'>A malicious individual could log in as any user on the platform (client, technician, or even administrator) without knowing their password. The authentication system relies on a security mechanism whose key is publicly known.</span></p>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Consequence for the company:</span></b></p>
+
+<ul style='margin-top:0cm' type=disc>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Theft of client and technician accounts</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Access to personal information of all users</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Ability to perform financial transactions on behalf of others</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Full legal liability for the company</span></li>
+</ul>
+
+<h2><span style='font-family:"Calibri",sans-serif'>3.2 Payment System Vulnerable to Fraud</span></h2>
+
+<p class=MsoNormal style='margin-top:10pt;margin-bottom:4pt;background:#FDEDEC;border:none;border-left:solid #E74C3C 4.5pt;padding:11.0pt 15.0pt 0pt 15.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Risk: Fake payments can be injected into the system</span></b></p>
+
+<p class=MsoNormal style='margin-bottom:10pt;background:#FDEDEC;border:none;border-left:solid #E74C3C 4.5pt;padding:0pt 15.0pt 11.0pt 15.0pt'>
+<span style='font-size:10.5pt;font-family:"Calibri",sans-serif;color:#555555'>The system that receives payment confirmations (Mobile Money and PayPal) does not systematically verify the authenticity of received messages. An attacker can send fake payment confirmations, crediting accounts without any real money having been transferred.</span></p>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Consequence for the company:</span></b></p>
+
+<ul style='margin-top:0cm' type=disc>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Fraudulent credits on technician wallets</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Free activation of paid licenses</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Direct and unrecoverable financial losses</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Accounting imbalance impossible to trace</span></li>
+</ul>
+
+<h2><span style='font-family:"Calibri",sans-serif'>3.3 Money Can Be Spent Twice</span></h2>
+
+<p class=MsoNormal style='margin-top:10pt;margin-bottom:4pt;background:#FDEDEC;border:none;border-left:solid #E74C3C 4.5pt;padding:11.0pt 15.0pt 0pt 15.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Risk: Double spending on technician wallets</span></b></p>
+
+<p class=MsoNormal style='margin-bottom:10pt;background:#FDEDEC;border:none;border-left:solid #E74C3C 4.5pt;padding:0pt 15.0pt 11.0pt 15.0pt'>
+<span style='font-size:10.5pt;font-family:"Calibri",sans-serif;color:#555555'>When a technician performs two simultaneous operations (for example, applying to two missions at the same time, or requesting a withdrawal while an application is in progress), the system can debit the same amount twice, resulting in a negative balance. The technician obtains more than they possess.</span></p>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Consequence for the company:</span></b></p>
+
+<ul style='margin-top:0cm' type=disc>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Net loss for each double spend</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Exploitable by informed users</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>At scale: significant financial losses</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Impossible to recover funds already sent via Mobile Money</span></li>
+</ul>
+
+<h2><span style='font-family:"Calibri",sans-serif'>3.4 User Files Accessible and Manipulable by Anyone</span></h2>
+
+<p class=MsoNormal style='margin-top:10pt;margin-bottom:4pt;background:#FDEDEC;border:none;border-left:solid #E74C3C 4.5pt;padding:11.0pt 15.0pt 0pt 15.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Risk: Uncontrolled file deletion and writing</span></b></p>
+
+<p class=MsoNormal style='margin-bottom:10pt;background:#FDEDEC;border:none;border-left:solid #E74C3C 4.5pt;padding:0pt 15.0pt 11.0pt 15.0pt'>
+<span style='font-size:10.5pt;font-family:"Calibri",sans-serif;color:#555555'>Any logged-in user can delete other users' files (profile photos, KYC documents, quotation photos). Additionally, a malicious user can write files to unintended locations on the server, potentially leading to a complete system takeover.</span></p>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Consequence for the company:</span></b></p>
+
+<ul style='margin-top:0cm' type=disc>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Sabotage of identity verification documents</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Loss of evidence for disputes (quotation photos, documents)</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Complete server compromise in worst-case scenario</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Loss of user trust</span></li>
+</ul>
+
+<h2><span style='font-family:"Calibri",sans-serif'>3.5 Any Website Can Act on Behalf of Your Users</span></h2>
+
+<p class=MsoNormal style='margin-top:10pt;margin-bottom:4pt;background:#FEF9E7;border:none;border-left:solid #F39C12 4.5pt;padding:11.0pt 15.0pt 0pt 15.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Risk: Attacks from third-party websites</span></b></p>
+
+<p class=MsoNormal style='margin-bottom:10pt;background:#FEF9E7;border:none;border-left:solid #F39C12 4.5pt;padding:0pt 15.0pt 11.0pt 15.0pt'>
+<span style='font-size:10.5pt;font-family:"Calibri",sans-serif;color:#555555'>The current configuration allows any website on the Internet to perform actions on behalf of a logged-in AlloTech user. If a technician or client visits a malicious website, that site can silently send requests to AlloTech with their credentials.</span></p>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Consequence for the company:</span></b></p>
+
+<ul style='margin-top:0cm' type=disc>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Session theft from phishing sites</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Remote payment manipulation</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Impossible to detect by the victim user</span></li>
+</ul>
+
+<h2><span style='font-family:"Calibri",sans-serif'>3.6 No Protection Against Massive Login Attempts</span></h2>
+
+<p class=MsoNormal style='margin-top:10pt;margin-bottom:4pt;background:#FEF9E7;border:none;border-left:solid #F39C12 4.5pt;padding:11.0pt 15.0pt 0pt 15.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Risk: No limit on password attempts</span></b></p>
+
+<p class=MsoNormal style='margin-bottom:10pt;background:#FEF9E7;border:none;border-left:solid #F39C12 4.5pt;padding:0pt 15.0pt 11.0pt 15.0pt'>
+<span style='font-size:10.5pt;font-family:"Calibri",sans-serif;color:#555555'>An attacker can try millions of password combinations without being blocked. The system does not slow down, does not block, and does not alert after repeated failures.</span></p>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Consequence for the company:</span></b></p>
+
+<ul style='margin-top:0cm' type=disc>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Compromise of accounts with weak passwords</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Admin accounts particularly exposed</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Possible server saturation (unavailability)</span></li>
+</ul>
+
+<h2><span style='font-family:"Calibri",sans-serif'>3.7 A Client Can Be Billed Twice for the Same Service</span></h2>
+
+<p class=MsoNormal style='margin-top:10pt;margin-bottom:4pt;background:#FEF9E7;border:none;border-left:solid #F39C12 4.5pt;padding:11.0pt 15.0pt 0pt 15.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Risk: Double billing on quotations and missions</span></b></p>
+
+<p class=MsoNormal style='margin-bottom:10pt;background:#FEF9E7;border:none;border-left:solid #F39C12 4.5pt;padding:0pt 15.0pt 11.0pt 15.0pt'>
+<span style='font-size:10.5pt;font-family:"Calibri",sans-serif;color:#555555'>When a client pays for a quotation, network latency or a double-click can trigger two payments. The system does not block the second attempt because it does not properly lock the transaction.</span></p>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Consequence for the company:</span></b></p>
+
+<ul style='margin-top:0cm' type=disc>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Client disputes and refund requests</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Complex and costly Mobile Money refund process</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Loss of trust in the payment system</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Risk of negative reviews and platform abandonment</span></li>
+</ul>
+
+<h2><span style='font-family:"Calibri",sans-serif'>3.8 Missions Blocked Indefinitely</span></h2>
+
+<p class=MsoNormal style='margin-top:10pt;margin-bottom:4pt;background:#FEF9E7;border:none;border-left:solid #F39C12 4.5pt;padding:11.0pt 15.0pt 0pt 15.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Risk: Mutual client/technician validation can fail</span></b></p>
+
+<p class=MsoNormal style='margin-bottom:10pt;background:#FEF9E7;border:none;border-left:solid #F39C12 4.5pt;padding:0pt 15.0pt 11.0pt 15.0pt'>
+<span style='font-size:10.5pt;font-family:"Calibri",sans-serif;color:#555555'>When the client and the technician validate a mission at the end of an intervention at the same moment, a design defect can cause both validations to be recorded but the mission to never complete. Funds remain frozen, both parties are frustrated.</span></p>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Consequence for the company:</span></b></p>
+
+<ul style='margin-top:0cm' type=disc>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Funds stuck in escrow without release</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Technicians unpaid despite completed work</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Massive support tickets</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Degraded platform image</span></li>
+</ul>
+
+<h2><span style='font-family:"Calibri",sans-serif'>3.9 Two Technicians Assigned to the Same Client</span></h2>
+
+<p class=MsoNormal style='margin-top:10pt;margin-bottom:4pt;background:#FEF9E7;border:none;border-left:solid #F39C12 4.5pt;padding:11.0pt 15.0pt 0pt 15.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Risk: Double acceptance of applications</span></b></p>
+
+<p class=MsoNormal style='margin-bottom:10pt;background:#FEF9E7;border:none;border-left:solid #F39C12 4.5pt;padding:0pt 15.0pt 11.0pt 15.0pt'>
+<span style='font-size:10.5pt;font-family:"Calibri",sans-serif;color:#555555'>If a client accidentally accepts two applications quickly (double-tap on mobile), the system can create two missions for the same need, sending two different technicians to the client.</span></p>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Consequence for the company:</span></b></p>
+
+<ul style='margin-top:0cm' type=disc>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Confusion and conflict between technicians</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Client having to turn away a technician face-to-face</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Wasted travel costs for the second technician</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Disputes and refunds</span></li>
+</ul>
+
+<h1><span style='font-family:"Calibri",sans-serif'>4. Structural Issues</span></h1>
+
+<h2><span style='font-family:"Calibri",sans-serif'>4.1 Near-Total Absence of Automated Tests</span></h2>
+
+<p class=MsoNormal style='margin-top:10pt;margin-bottom:4pt;background:#FEF9E7;border:none;border-left:solid #F39C12 4.5pt;padding:11.0pt 15.0pt 0pt 15.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>2 tests across 100+ code files</span></b></p>
+
+<p class=MsoNormal style='margin-bottom:10pt;background:#FEF9E7;border:none;border-left:solid #F39C12 4.5pt;padding:0pt 15.0pt 11.0pt 15.0pt'>
+<span style='font-size:10.5pt;font-family:"Calibri",sans-serif;color:#555555'>The application has no safety net to detect errors before they reach users. Every code change risks breaking an existing feature without anyone knowing until a user complains.</span></p>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Consequence for the company:</span></b></p>
+
+<ul style='margin-top:0cm' type=disc>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Production bugs discovered by users</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Impossible to evolve the application with confidence</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Growing maintenance cost (each fix risks creating a new bug)</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Development team paralyzed by fear of breaking things</span></li>
+</ul>
+
+<h2><span style='font-family:"Calibri",sans-serif'>4.2 No Automated Deployment Process</span></h2>
+
+<p class=MsoNormal style='margin-top:10pt;margin-bottom:4pt;background:#EBF5FB;border:none;border-left:solid #3498DB 4.5pt;padding:11.0pt 15.0pt 0pt 15.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>No visible CI/CD pipeline</span></b></p>
+
+<p class=MsoNormal style='margin-bottom:10pt;background:#EBF5FB;border:none;border-left:solid #3498DB 4.5pt;padding:0pt 15.0pt 11.0pt 15.0pt'>
+<span style='font-size:10.5pt;font-family:"Calibri",sans-serif;color:#555555'>There is no automated process to verify, test, and deploy code. Production deployments are manual, with no safeguards.</span></p>
+
+<h2><span style='font-family:"Calibri",sans-serif'>4.3 No System Health Monitoring</span></h2>
+
+<p class=MsoNormal style='margin-top:10pt;margin-bottom:4pt;background:#EBF5FB;border:none;border-left:solid #3498DB 4.5pt;padding:11.0pt 15.0pt 0pt 15.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>No health check mechanism</span></b></p>
+
+<p class=MsoNormal style='margin-bottom:10pt;background:#EBF5FB;border:none;border-left:solid #3498DB 4.5pt;padding:0pt 15.0pt 11.0pt 15.0pt'>
+<span style='font-size:10.5pt;font-family:"Calibri",sans-serif;color:#555555'>If the server goes down or degrades, nobody is automatically alerted. The team discovers outages when users call.</span></p>
+
+<h1><span style='font-family:"Calibri",sans-serif'>5. Risk Summary Table</span></h1>
+
+<table class=MsoTableGrid border=1 cellspacing=0 cellpadding=0 style='border-collapse:collapse;border:none'>
+ <tr>
+  <td style='border:solid #1B2A4A 1.0pt;background:#1B2A4A;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:white'>Issue</span></b></p></td>
+  <td style='border:solid #1B2A4A 1.0pt;border-left:none;background:#1B2A4A;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:white'>Severity</span></b></p></td>
+  <td style='border:solid #1B2A4A 1.0pt;border-left:none;background:#1B2A4A;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:white'>Financial Impact</span></b></p></td>
+  <td style='border:solid #1B2A4A 1.0pt;border-left:none;background:#1B2A4A;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:white'>Reputation Impact</span></b></p></td>
+ </tr>
+ <tr>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Identity impersonation</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:#C0392B'>CRITICAL</span></b></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>High (fund theft)</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Catastrophic</span></p></td>
+ </tr>
+ <tr style='background:#F8F9FA'>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Injectable fake payments</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:#C0392B'>CRITICAL</span></b></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Unlimited direct loss</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>High</span></p></td>
+ </tr>
+ <tr>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Wallet double spend</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:#C0392B'>CRITICAL</span></b></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Direct loss</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Medium</span></p></td>
+ </tr>
+ <tr style='background:#F8F9FA'>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Manipulable files</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:#C0392B'>CRITICAL</span></b></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Medium</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>High</span></p></td>
+ </tr>
+ <tr>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Attacks from third-party sites</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:#D35400'>HIGH</span></b></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>High</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>High</span></p></td>
+ </tr>
+ <tr style='background:#F8F9FA'>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>No brute-force protection</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:#D35400'>HIGH</span></b></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Medium</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>High</span></p></td>
+ </tr>
+ <tr>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Client double billing</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:#D35400'>HIGH</span></b></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Disputes + refunds</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>High</span></p></td>
+ </tr>
+ <tr style='background:#F8F9FA'>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Blocked missions</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:#D35400'>HIGH</span></b></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Frozen funds</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>High</span></p></td>
+ </tr>
+ <tr>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Double technician assignment</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:#D35400'>HIGH</span></b></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Wasted costs</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Medium</span></p></td>
+ </tr>
+ <tr style='background:#F8F9FA'>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Absence of tests</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:#D35400'>HIGH</span></b></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Growing indirect cost</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Medium</span></p></td>
+ </tr>
+</table>
+
+<h1><span style='font-family:"Calibri",sans-serif'>6. Legal Exposure</span></h1>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:12.0pt'>
+<span style='font-family:"Calibri",sans-serif'>The identified issues expose the company on several legal fronts:</span></p>
+
+<h3><span style='font-family:"Calibri",sans-serif'>Personal Data Protection</span></h3>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'>
+<span style='font-family:"Calibri",sans-serif'>The application handles sensitive data (KYC identity documents, phone numbers, addresses, GPS location). Current vulnerabilities could lead to a massive leak of this data. In the event of an incident, the company would be liable under personal data protection regulations.</span></p>
+
+<h3><span style='font-family:"Calibri",sans-serif'>Financial Liability</span></h3>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'>
+<span style='font-family:"Calibri",sans-serif'>Fraudulent transactions carried out through the platform would engage the company's liability towards affected users. Proof of negligence would be easy to establish given the current state of the system.</span></p>
+
+<h3><span style='font-family:"Calibri",sans-serif'>Contractual Engagement</span></h3>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'>
+<span style='font-family:"Calibri",sans-serif'>The engagement contract signed by technicians (electronic signature) is stored in a system whose integrity can be compromised. The legal value of these commitments could be challenged.</span></p>
+
+<h1><span style='font-family:"Calibri",sans-serif'>7. Estimated Business Impact</span></h1>
+
+<table class=MsoTableGrid border=1 cellspacing=0 cellpadding=0 style='border-collapse:collapse;border:none'>
+ <tr>
+  <td style='border:solid #1B2A4A 1.0pt;background:#1B2A4A;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:white'>Scenario</span></b></p></td>
+  <td style='border:solid #1B2A4A 1.0pt;border-left:none;background:#1B2A4A;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:white'>Probability (12 months)</span></b></p></td>
+  <td style='border:solid #1B2A4A 1.0pt;border-left:none;background:#1B2A4A;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><b><span style='font-family:"Calibri",sans-serif;color:white'>Estimated Impact</span></b></p></td>
+ </tr>
+ <tr>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Exploitation of the payment flaw by a malicious user</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Very likely</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>500,000 - 5,000,000 XAF</span></p></td>
+ </tr>
+ <tr style='background:#F8F9FA'>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Admin account compromise</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Likely</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Total platform control</span></p></td>
+ </tr>
+ <tr>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Personal data leak (KYC, phone numbers)</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Possible</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Sanctions + loss of trust</span></p></td>
+ </tr>
+ <tr style='background:#F8F9FA'>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Extended service unavailability</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Possible</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Revenue loss + attrition</span></p></td>
+ </tr>
+ <tr>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Multiple financial disputes (double payment)</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Very likely</span></p></td>
+  <td style='border:solid #ECF0F1 1.0pt;border-top:none;border-left:none;padding:8.0pt 12.0pt'>
+  <p class=MsoNormal><span style='font-family:"Calibri",sans-serif'>Refunds + brand image</span></p></td>
+ </tr>
+</table>
+
+<h1><span style='font-family:"Calibri",sans-serif'>8. What Works Well</span></h1>
+
+<p class=MsoNormal style='margin-top:6.0pt;margin-bottom:12.0pt'>
+<span style='font-family:"Calibri",sans-serif'>The audit is not entirely negative. Here is what is well built:</span></p>
+
+<ul style='margin-top:0cm' type=disc>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><b><span style='font-family:"Calibri",sans-serif'>Business model well implemented:</span></b><span style='font-family:"Calibri",sans-serif'> Commission rules (5% on labor), transfer fees (2.5%), and cancellation conditions are correctly coded and tested.</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><b><span style='font-family:"Calibri",sans-serif'>Modular architecture:</span></b><span style='font-family:"Calibri",sans-serif'> The system is well organized into distinct modules, which facilitates future corrections.</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><b><span style='font-family:"Calibri",sans-serif'>Complete features:</span></b><span style='font-family:"Calibri",sans-serif'> The entire business workflow is implemented (from service request creation to mission validation).</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><b><span style='font-family:"Calibri",sans-serif'>Well-structured database:</span></b><span style='font-family:"Calibri",sans-serif'> The data schema is complete, with proper relationships and performance indexes.</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><b><span style='font-family:"Calibri",sans-serif'>Resilience mechanisms:</span></b><span style='font-family:"Calibri",sans-serif'> The payment polling system (fallback in case of notification failure) is well designed.</span></li>
+</ul>
+
+<h1><span style='font-family:"Calibri",sans-serif'>9. Conclusion</span></h1>
+
+<p class=MsoNormal style='margin-top:15pt;margin-bottom:15pt;background:#FDEDEC;border:solid #E74C3C .75pt;padding:15.0pt'>
+<b><span style='font-family:"Calibri",sans-serif;color:#C0392B'>The application has critical vulnerabilities that expose the company to direct financial losses and major legal risks.</span></b><br><br>
+<span style='font-family:"Calibri",sans-serif;color:#C0392B'>A commercial launch in its current state would be premature and dangerous. The foundations are solid but security hardening work is essential before any public release.</span></p>
+
+<p class=MsoNormal style='margin-top:12.0pt;margin-bottom:6.0pt'>
+<b><span style='font-family:"Calibri",sans-serif'>Suggested next steps:</span></b></p>
+
+<ul style='margin-top:0cm' type=disc>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Gather the technical team to address the 4 critical issues as absolute priority</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Define a realistic target date for security hardening (estimate: 2-3 intensive weeks)</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Postpone any commercial launch until critical issues are resolved</span></li>
+ <li class=MsoNormal style='margin-top:6.0pt;margin-bottom:6.0pt'><span style='font-family:"Calibri",sans-serif'>Schedule a re-audit after corrections</span></li>
+</ul>
+
+<p class=MsoNormal style='margin-top:45pt;text-align:center;border:none;border-top:solid #BDC3C7 .75pt;padding:11.0pt 0cm 0cm 0cm'>
+<span style='font-size:9.0pt;font-family:"Calibri",sans-serif;color:#777777'>Confidential document - Backend Audit AlloTech - July 25, 2026</span></p>
+
+<p class=MsoNormal style='text-align:center'>
+<span style='font-size:9.0pt;font-family:"Calibri",sans-serif;color:#777777'>This document is intended exclusively for company management.</span></p>
+
+</div>
+
+</body>
+
+</html>

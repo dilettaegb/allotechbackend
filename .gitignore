@@ -8,7 +8,18 @@ coverage
 .vscode
 .idea
 *.log
+
 # Firebase service account keys NEVER commit these
 *-firebase-adminsdk-*.json
 serviceAccountKey.json
 firebase-service-account.json
+
+# Backup files and sensitive dumps
+_cleanup_backup_*
+~$*
+
+# Postman collections (may contain tokens)
+*.postman_collection.json
+
+# Audit files
+*.txt

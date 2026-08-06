@@ -32,6 +32,7 @@ import {
   CreateCounterProposalDto,
   RespondCounterProposalDto,
 } from './dto/counter-proposal.dto';
+import { PayQuotationDto } from './dto/pay-quotation.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
@@ -242,7 +243,7 @@ export class QuotationsController {
   async payQuotation(
     @Param('id') id: string,
     @CurrentUser('id') userId: string,
-    @Body() dto: { phoneNumber: string; operator: string; paymentScope?: 'FULL' | 'LABOR_ONLY' },
+    @Body() dto: PayQuotationDto,
   ) {
     return this.quotationsService.payQuotation(id, userId, dto);
   }

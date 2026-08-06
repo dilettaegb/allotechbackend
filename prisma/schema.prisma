@@ -397,7 +397,7 @@ model TechnicianProfile {
   workDays      String  @default("[1,2,3,4,5]") // JSON array of day numbers
 
   // Wallet
-  walletBalance      Float               @default(0)
+  walletBalance      Int                 @default(0)
   walletTransactions WalletTransaction[]
   payoutRequests     PayoutRequest[]
   depositRequests    DepositRequest[]
@@ -515,8 +515,8 @@ model WalletTransaction {
   technicianProfile   TechnicianProfile @relation(fields: [technicianProfileId], references: [id], onDelete: Cascade)
 
   type          WalletTransactionType
-  amount        Float // positive = credit, negative = debit
-  balanceAfter  Float
+  amount        Int // positive = credit, negative = debit (XAF has no subunit)
+  balanceAfter  Int
   description   String
   referenceId   String? // needId, missionId, payoutId etc.
   referenceType String? // 'NEED', 'MISSION', 'PAYOUT'
@@ -533,7 +533,7 @@ model PayoutRequest {
   technicianProfileId String
   technicianProfile   TechnicianProfile @relation(fields: [technicianProfileId], references: [id], onDelete: Cascade)
 
-  amount      Float
+  amount      Int
   currency    String @default("XAF")
   operator    String // MTN_MOMO_CMR | ORANGE_CMR
   phoneNumber String
@@ -562,7 +562,7 @@ model DepositRequest {
   technicianProfileId String
   technicianProfile   TechnicianProfile @relation(fields: [technicianProfileId], references: [id], onDelete: Cascade)
 
-  amount      Float
+  amount      Int
   currency    String @default("XAF")
   operator    String
   phoneNumber String

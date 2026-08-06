@@ -1,0 +1,42 @@
+ID;Phase;Categorie;Criticite;Description;Fichier concerne;Statut;Progression %;Responsable;Date debut;Date fin prevue;Date fin reelle;Bloquant;Notes
+AUD-001;Phase 1;Securite;CRITIQUE;Secret JWT par defaut en dur;auth.service.ts / jwt.strategy.ts;A FAIRE;0;;"";Semaine 1;"";OUI;Supprimer fallback + crash si absent
+AUD-002;Phase 1;Securite;CRITIQUE;.env avec credentials committe;.env / .gitignore;A FAIRE;0;;"";Semaine 1;"";OUI;git rm --cached + changer tous les credentials
+AUD-003;Phase 1;Securite;CRITIQUE;CORS origin:true en production;main.ts;A FAIRE;0;;"";Semaine 1;"";OUI;Whitelist domaines autorises
+AUD-004;Phase 1;Securite;CRITIQUE;Webhook PawaPay non authentifie;payments.controller.ts;A FAIRE;0;;"";Semaine 1;"";OUI;Exiger signature obligatoire
+AUD-005;Phase 1;Securite;CRITIQUE;Webhook PayPal verification conditionnelle;payments.controller.ts;A FAIRE;0;;"";Semaine 1;"";OUI;Exiger headers + configurer webhookId
+AUD-006;Phase 1;Securite;CRITIQUE;Absence totale de rate limiting;app.module.ts;A FAIRE;0;;"";Semaine 1;"";OUI;Activer ThrottlerModule globalement
+AUD-030;Phase 1;Securite;CRITIQUE;Path Traversal upload;upload.service.ts;A FAIRE;0;;"";Semaine 1;"";OUI;Sanitiser folder param + path.resolve check
+AUD-031;Phase 1;Securite;CRITIQUE;IDOR suppression fichiers;upload.controller.ts;A FAIRE;0;;"";Semaine 1;"";OUI;Verifier propriete avant suppression
+AUD-022;Phase 1;Securite;HAUTE;Helmet non configure;main.ts;A FAIRE;0;;"";Semaine 1;"";NON;app.use(helmet())
+AUD-037;Phase 1;DevOps;HAUTE;Container Docker root;Dockerfile;A FAIRE;0;;"";Semaine 1;"";NON;Ajouter USER non-root
+AUD-038;Phase 1;Securite;HAUTE;Seed avec credentials previsibles;prisma/seed.ts;A FAIRE;0;;"";Semaine 1;"";NON;Guard NODE_ENV + passwords aleatoires
+AUD-010;Phase 2;Securite;CRITIQUE;Race condition wallet (double-spend);wallet.service.ts;A FAIRE;0;;"";Semaine 2;"";OUI;Atomic increment/decrement ou SELECT FOR UPDATE
+AUD-032;Phase 2;Metier;HAUTE;Race condition double acceptation candidature;candidatures.service.ts;A FAIRE;0;;"";Semaine 2;"";OUI;Transaction serializable + index unique
+AUD-033;Phase 2;Metier;HAUTE;Race condition double paiement devis;quotations.service.ts / missions.service.ts;A FAIRE;0;;"";Semaine 2;"";OUI;Transition atomique statut + idempotency key
+AUD-034;Phase 2;Metier;HAUTE;Deadlock validation mission;missions.service.ts;A FAIRE;0;;"";Semaine 2;"";OUI;Transaction interactive pour validation mutuelle
+AUD-035;Phase 2;Metier;HAUTE;Minimum labor non verifie on-site;missions.service.ts;A FAIRE;0;;"";Semaine 2;"";NON;Ajouter meetsMinimumLabor dans createOnSiteQuotation
+AUD-036;Phase 2;Securite;HAUTE;DTOs inline non valides sur paiements;quotations.controller.ts / missions.controller.ts;A FAIRE;0;;"";Semaine 2;"";NON;Creer classes DTO avec class-validator
+AUD-014;Phase 2;Architecture;MOYENNE;Pas de transactions multi-etapes;candidatures.service.ts;A FAIRE;0;;"";Semaine 2;"";NON;Wrapper dans prisma.$transaction
+AUD-011;Phase 2;Securite;HAUTE;expiresIn ne correspond pas a la realite;auth.service.ts;A FAIRE;0;;"";Semaine 2;"";NON;Synchroniser avec duree reelle JWT
+AUD-012;Phase 2;Base de donnees;MOYENNE;Float pour montants financiers;schema.prisma;A FAIRE;0;;"";Semaine 2;"";NON;Migrer vers Int (XAF sans sous-unite)
+AUD-019;Phase 3;Tests;HAUTE;Couverture tests quasi inexistante;Tous modules;A FAIRE;0;;"";Semaines 3-4;"";NON;60% coverage sur auth/wallet/payments
+AUD-009;Phase 3;Performance;HAUTE;getNearbyNeeds charge tout en memoire;needs.service.ts;A FAIRE;0;;"";Semaines 3-4;"";NON;Bounding box SQL + limit 100
+AUD-017;Phase 3;DevOps;MOYENNE;Pas de health check;Aucun;A FAIRE;0;;"";Semaines 3-4;"";NON;@nestjs/terminus + HEALTHCHECK Docker
+AUD-018;Phase 3;DevOps;MOYENNE;Pas de CI/CD;Aucun;A FAIRE;0;;"";Semaines 3-4;"";NON;GitHub Actions lint+test+build
+AUD-028;Phase 3;Metier;MOYENNE;updateNeedStatus sans autorisation;needs.service.ts;A FAIRE;0;;"";Semaines 3-4;"";NON;Verifier clientId ou role ADMIN
+AUD-008;Phase 3;Securite;HAUTE;sanitizeUser ne filtre pas OTP/tokens;auth.service.ts;A FAIRE;0;;"";Semaines 3-4;"";NON;Ajouter tous les champs sensibles au destructuring
+AUD-020;Phase 3;Securite;MOYENNE;Fichiers backup avec donnees sensibles;Racine projet;A FAIRE;0;;"";Semaines 3-4;"";NON;git rm + .gitignore pattern
+AUD-007;Phase 4;Securite;HAUTE;WebSocket CORS origin '*';messaging/notifications/tracking.gateway.ts;A FAIRE;0;;"";Mois 2;"";NON;Restreindre origines WebSocket
+AUD-013;Phase 4;Base de donnees;MOYENNE;JSON stocke en String;schema.prisma;A FAIRE;0;;"";Mois 2;"";NON;Migrer vers JSONB natif
+AUD-027;Phase 4;Securite;MOYENNE;Refresh token sans rotation family;auth.service.ts;A FAIRE;0;;"";Mois 2;"";NON;Implementer token family + detection reuse
+AUD-026;Phase 4;Securite;MOYENNE;RolesGuard non global;app.module.ts;A FAIRE;0;;"";Mois 2;"";NON;APP_GUARD RolesGuard
+AUD-015;Phase 4;Securite;MOYENNE;Pas de validation uploads;upload module;A FAIRE;0;;"";Mois 2;"";NON;Magic bytes + taille + nom UUID
+AUD-016;Phase 4;Securite;MOYENNE;Statut INACTIVE non verifie;jwt.strategy.ts;A FAIRE;0;;"";Mois 2;"";NON;Ajouter check INACTIVE
+AUD-039;Phase 4;Securite;MOYENNE;Rate limiter in-memory non distribue;throttle.guard.ts;A FAIRE;0;;"";Mois 2;"";NON;Redis store pour ThrottlerModule
+AUD-040;Phase 4;Securite;MOYENNE;Messages sans sanitisation;messaging.service.ts;A FAIRE;0;;"";Mois 2;"";NON;sanitize-html + validation URL
+AUD-021;Phase 5;Securite;MOYENNE;Collection Postman avec secrets;pawaPay.postman_collection.json;A FAIRE;0;;"";Mois 3;"";NON;Verifier contenu + supprimer si sensible
+AUD-023;Phase 5;Metier;MOYENNE;Pas de refund fee candidature rejetee;candidatures.service.ts;A FAIRE;0;;"";Mois 3;"";NON;Decision metier: refund ou documenter
+AUD-024;Phase 5;Performance;MOYENNE;Polling PawaPay sans back-pressure;payments.service.ts;A FAIRE;0;;"";Mois 3;"";NON;Exponential backoff + reduire frequence
+AUD-025;Phase 5;Base de donnees;FAIBLE;Migrations non a jour docker-entrypoint;docker-entrypoint.sh;A FAIRE;0;;"";Mois 3;"";NON;Mettre a jour le fallback
+AUD-029;Phase 5;Securite;FAIBLE;Logs verbeux PawaPay;pawapay.service.ts;A FAIRE;0;;"";Mois 3;"";NON;Masquer PII + level debug
+AUD-041;Phase 5;Architecture;FAIBLE;Pas de cascade coherente;schema.prisma;A FAIRE;0;;"";Mois 3;"";NON;Strategie soft-delete ou cascades

@@ -8,14 +8,19 @@
  */
 
 import { PrismaClient, UserRole, UserStatus, NeedStatus, NeedUrgency, CandidatureStatus, AppointmentStatus, QuotationStatus, PaymentStatus } from '@prisma/client';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
+import { randomUUID } from 'crypto';
 
 const prisma = new PrismaClient();
 
-const SALT_ROUNDS = 10;
+
+
+const DEFAULT_PASWORD =  "AZERTY@123"
+
 
 async function main() {
-  console.log('🌱 Starting comprehensive seed...');
+
+  console.log('🌱 Starting comprehensive seed...')
 
   // Clean up transactional data for idempotent re-runs (order matters for FK constraints)
   console.log('🧹 Cleaning up existing seed data...');
@@ -107,7 +112,9 @@ async function main() {
   // ===========================================
   console.log('👥 Seeding users...');
 
-  const passwordHash = await bcrypt.hash('password123', SALT_ROUNDS);
+const hashedPassword = await bcrypt.hash(DEFAULT_PASWORD, 10);
+  
+
 
   // Admin
   const admin = await prisma.user.upsert({
@@ -115,7 +122,7 @@ async function main() {
     update: {},
     create: {
       email: 'admin@allotech.cm',
-      passwordHash: await bcrypt.hash('Admin@123', SALT_ROUNDS),
+      passwordHash: hashedPassword,
       firstName: 'Admin',
       lastName: 'System',
       role: UserRole.ADMIN,
@@ -123,14 +130,15 @@ async function main() {
       emailVerified: true,
     },
   });
+  console.log('ADMIN has seeded !');
 
   // Manager
   const manager = await prisma.user.upsert({
-    where: { email: 'manager@allotech.cm' },
+    where: { email: 'agent@allotech.cm' },
     update: {},
     create: {
-      email: 'manager@allotech.cm',
-      passwordHash: await bcrypt.hash('Manager@123', SALT_ROUNDS),
+      email: 'agent@allotech.cm',
+      passwordHash: hashedPassword,
       firstName: 'Manager',
       lastName: 'AlloTech',
       role: UserRole.AGENT,
@@ -141,11 +149,11 @@ async function main() {
 
   // Agent Gabriella Momha
   await prisma.user.upsert({
-    where: { email: 'gabriella.momha@allotech.cm' },
+    where: { email: 'agent2@allotech.cm' },
     update: { profileImage: null },
     create: {
-      email: 'gabriella.momha@allotech.cm',
-      passwordHash: passwordHash,
+      email: 'agent2@allotech.cm',
+      passwordHash: hashedPassword,
       firstName: 'Gabriella',
       lastName: 'Momha',
       role: UserRole.AGENT,
@@ -205,7 +213,8 @@ async function main() {
       update: { profileImage: null },
       create: {
         email: 'client1@demo.com',
-        passwordHash: passwordHash,
+        
+  passwordHash: hashedPassword,
         firstName: 'Jean',
         lastName: 'Dupont',
         phone: '+237690000001',
@@ -220,7 +229,8 @@ async function main() {
       update: { profileImage: null },
       create: {
         email: 'client2@demo.com',
-        passwordHash: passwordHash,
+        
+  passwordHash: hashedPassword,
         firstName: 'Marie',
         lastName: 'Kouam',
         phone: '+237690000002',
@@ -235,7 +245,8 @@ async function main() {
       update: { profileImage: null },
       create: {
         email: 'client3@demo.com',
-        passwordHash: passwordHash,
+        
+  passwordHash: hashedPassword,
         firstName: 'Paul',
         lastName: 'Tagne',
         phone: '+237690000003',
@@ -250,7 +261,8 @@ async function main() {
       update: { profileImage: null },
       create: {
         email: 'client4@demo.com',
-        passwordHash: passwordHash,
+        
+  passwordHash: hashedPassword,
         firstName: 'Alice',
         lastName: 'Nkengfack',
         phone: '+237690000004',
@@ -265,7 +277,8 @@ async function main() {
       update: { profileImage: null },
       create: {
         email: 'client5@demo.com',
-        passwordHash: passwordHash,
+        
+  passwordHash: hashedPassword,
         firstName: 'Bernard',
         lastName: 'Fouda',
         phone: '+237690000005',
@@ -346,7 +359,7 @@ async function main() {
       update: { profileImage: null },
       create: {
         email: 'electricien@demo.com',
-        passwordHash: await bcrypt.hash('Tech@123', SALT_ROUNDS),
+        passwordHash: hashedPassword,
         firstName: 'Paul',
         lastName: 'Mbarga',
         phone: '+237690001001',
@@ -361,7 +374,7 @@ async function main() {
       update: { profileImage: null },
       create: {
         email: 'plombier@demo.com',
-        passwordHash: await bcrypt.hash('Tech@123', SALT_ROUNDS),
+        passwordHash: hashedPassword,
         firstName: 'Marie',
         lastName: 'Ngo',
         phone: '+237690001002',
@@ -376,7 +389,7 @@ async function main() {
       update: { profileImage: null },
       create: {
         email: 'peintre@demo.com',
-        passwordHash: await bcrypt.hash('Tech@123', SALT_ROUNDS),
+        passwordHash: hashedPassword,
         firstName: 'Samuel',
         lastName: 'Fotso',
         phone: '+237690001003',
@@ -391,7 +404,8 @@ async function main() {
       update: { profileImage: null },
       create: {
         email: 'menuisier@demo.com',
-        passwordHash: passwordHash,
+        
+  passwordHash: hashedPassword,
         firstName: 'Julien',
         lastName: 'Kamga',
         phone: '+237690001004',
@@ -406,7 +420,8 @@ async function main() {
       update: { profileImage: null },
       create: {
         email: 'climaticien@demo.com',
-        passwordHash: passwordHash,
+        
+  passwordHash: hashedPassword,
         firstName: 'Christine',
         lastName: 'Mvondo',
         phone: '+237690001005',
@@ -864,7 +879,7 @@ async function main() {
   });
 
   // Quotation 2: Sent (Need 2 - plumber - awaiting signature)
-  const signToken = 'abc123-demo-token-plumber';
+  const signToken = randomUUID();
   const quot2 = await prisma.quotation.create({
     data: {
       needId: need2.id,
@@ -1040,17 +1055,16 @@ async function main() {
   console.log('  - 2 Payments (completed)');
   console.log('  - 2 Ratings (5 stars)');
   console.log('  - 5 Portfolio realizations');
-  console.log('\n🔐 TEST ACCOUNTS:');
-  console.log('  Admin: admin@allotech.cm / Admin@123');
-  console.log('  Manager: manager@allotech.cm / Manager@123');
-  console.log('  Agent: gabriella.momha@allotech.cm / password123 (Gabriella Momha)');
-  console.log('  Client 1: client1@demo.com / password123 (Jean Dupont - has completed mission)');
-  console.log('  Client 2: client2@demo.com / password123 (Marie Kouam - has in-progress job)');
-  console.log('  Technician 1: electricien@demo.com / Tech@123 (Paul Mbarga - completed mission)');
-  console.log('  Technician 2: plombier@demo.com / Tech@123 (Marie Ngo - in-progress job)');
+  console.log('\n🔐 TEST ACCOUNTS (all share the same seed password printed above):');
+  console.log('  Admin: admin@allotech.cm');
+  console.log('  Manager: manager@allotech.cm');
+  console.log('  Agent: gabriella.momha@allotech.cm');
+  console.log('  Client 1: client1@demo.com');
+  console.log('  Client 2: client2@demo.com');
+  console.log('  Technician 1: electricien@demo.com');
+  console.log('  Technician 2: plombier@demo.com');
   console.log('\n🔗 DEMO SIGNING LINK:');
   console.log(`  http://localhost:5173/devis/signer/${signToken}`);
-  console.log('  (Marie Kouam can sign plumber quotation)');
 }
 
 main()

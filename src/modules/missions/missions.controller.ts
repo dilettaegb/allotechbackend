@@ -27,6 +27,7 @@ import {
   CreateOnSiteQuotationDto,
   QueryMissionsDto,
 } from './dto/mission.dto';
+import { PayMissionDto, SosAlertDto } from './dto/pay-mission.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
@@ -164,7 +165,7 @@ export class MissionsController {
   async payMission(
     @Param('id') id: string,
     @CurrentUser('id') userId: string,
-    @Body() dto: { phoneNumber: string; operator: string },
+    @Body() dto: PayMissionDto,
   ) {
     return this.missionsService.payMission(id, userId, dto);
   }
@@ -177,7 +178,7 @@ export class MissionsController {
   async raiseSos(
     @Param('id') id: string,
     @CurrentUser('id') userId: string,
-    @Body() dto: { latitude?: number; longitude?: number; message?: string },
+    @Body() dto: SosAlertDto,
   ) {
     return this.missionsService.raiseSosAlert(id, userId, dto ?? {});
   }

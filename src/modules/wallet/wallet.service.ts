@@ -138,13 +138,27 @@ export class WalletService {
       this.logger.log(`PawaPay payout initiated: ${pawapayPayoutId}`);
     } catch (err) {
       this.logger.error(`PawaPay payout failed: ${(err as Error).message}`);
-      // Still create the request admin can process manually
     }
 
-    const newBalance = profile.walletBalance - dto.amount;
+    // Atomic debit: prevents race condition (double-spend)
+    const payoutRequest = await this.prisma.$transaction(async (tx) => {
+      const debitResult = await tx.$executeRaw`
+        UPDATE "TechnicianProfile"
+        SET "walletBalance" = "walletBalance" - ${dto.amount}
+        WHERE id = ${profile.id}
+        AND "walletBalance" >= ${dto.amount}
+      `;
+      if (debitResult === 0) {
+        throw new BadRequestException('Solde insuffisant (opération concurrente détectée)');
+      }
 
-    const [payoutRequest] = await this.prisma.$transaction([
-      this.prisma.payoutRequest.create({
+      const updated = await tx.technicianProfile.findUnique({
+        where: { id: profile.id },
+        select: { walletBalance: true },
+      });
+      const newBalance = updated!.walletBalance;
+
+      const payout = await tx.payoutRequest.create({
         data: {
           technicianProfileId: profile.id,
           amount: dto.amount,
@@ -154,12 +168,9 @@ export class WalletService {
           status: payoutStatus,
           pawapayPayoutId,
         },
-      }),
-      this.prisma.technicianProfile.update({
-        where: { id: profile.id },
-        data: { walletBalance: newBalance },
-      }),
-      this.prisma.walletTransaction.create({
+      });
+
+      await tx.walletTransaction.create({
         data: {
           technicianProfileId: profile.id,
           type: 'PAYOUT',
@@ -168,14 +179,16 @@ export class WalletService {
           description: `Retrait vers ${dto.operator} ${phoneNumber}`,
           referenceType: 'PAYOUT',
         },
-      }),
-    ]);
+      });
+
+      return { payout, newBalance };
+    });
 
     return {
       success: true,
-      payoutId: payoutRequest.id,
+      payoutId: payoutRequest.payout.id,
       amount: dto.amount,
-      newBalance,
+      newBalance: payoutRequest.newBalance,
       status: payoutStatus,
       message:
         payoutStatus === 'PROCESSING'

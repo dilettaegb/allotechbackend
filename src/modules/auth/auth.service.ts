@@ -1040,17 +1040,25 @@ export class AuthService {
 
   // Private helper methods
 
+  private parseExpirationToSeconds(value: string): number {
+    const match = value.match(/^(\d+)(s|m|h|d)$/);
+    if (!match) return 900;
+    const [, num, unit] = match;
+    const multipliers: Record<string, number> = { s: 1, m: 60, h: 3600, d: 86400 };
+    return parseInt(num) * multipliers[unit];
+  }
+
   private async generateTokens(userId: string, email: string, role: string) {
     const payload = { sub: userId, email, role };
+    const expiresInConfig = this.configService.get('JWT_EXPIRES_IN', '15m');
 
     const accessToken = this.jwtService.sign(payload, {
-      secret: this.configService.get('JWT_SECRET', 'your-secret-key'),
-      expiresIn: this.configService.get('JWT_EXPIRES_IN', '15m'),
+      secret: this.configService.get('JWT_SECRET'),
+      expiresIn: expiresInConfig,
     });
 
     const refreshToken = uuidv4();
 
-    // Store refresh token
     await this.prisma.refreshToken.create({
       data: {
         token: refreshToken,
@@ -1062,7 +1070,7 @@ export class AuthService {
     return {
       accessToken,
       refreshToken,
-      expiresIn: 86400, // 1 day in seconds
+      expiresIn: this.parseExpirationToSeconds(expiresInConfig),
     };
   }
 

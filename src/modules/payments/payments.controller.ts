@@ -9,6 +9,8 @@ import {
   Headers,
   RawBodyRequest,
   Req,
+  UnauthorizedException,
+  Logger,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -25,6 +27,7 @@ import { Public } from '../auth/decorators/public.decorator';
 import { PaymentsService } from './payments.service';
 import { PawaPayService } from './providers/pawapay.service';
 import { PayPalService } from './providers/paypal.service';
+import { ConfigService } from '@nestjs/config';
 import {
   InitiatePawaPayDto,
   InitiatePayPalDto,
@@ -34,10 +37,13 @@ import {
 @ApiTags('Payments')
 @Controller('payments')
 export class PaymentsController {
+  private readonly logger = new Logger(PaymentsController.name);
+
   constructor(
     private readonly paymentsService: PaymentsService,
     private readonly pawaPayService: PawaPayService,
     private readonly paypalService: PayPalService,
+    private readonly configService: ConfigService,
   ) {}
 
   // ==========================================
@@ -129,15 +135,18 @@ export class PaymentsController {
     @Headers('x-pawapay-signature') signature: string,
     @Body() payload: any,
   ) {
-    // Verify signature in production
-    if (signature && req.rawBody) {
-      const isValid = this.pawaPayService.verifyWebhookSignature(
-        req.rawBody.toString(),
-        signature,
-      );
-      if (!isValid) {
-        return { error: 'Invalid signature' };
-      }
+    if (!signature || !req.rawBody) {
+      this.logger.warn('[Webhook] PawaPay request without signature - rejected');
+      throw new UnauthorizedException('Webhook signature required');
+    }
+
+    const isValid = this.pawaPayService.verifyWebhookSignature(
+      req.rawBody.toString(),
+      signature,
+    );
+    if (!isValid) {
+      this.logger.warn('[Webhook] PawaPay invalid signature - rejected');
+      throw new UnauthorizedException('Invalid webhook signature');
     }
 
     return this.paymentsService.handlePawaPayWebhook(payload);
@@ -155,21 +164,24 @@ export class PaymentsController {
     @Headers('paypal-transmission-time') transmissionTime: string,
     @Body() payload: any,
   ) {
-    // Verify webhook in production
-    if (authAlgo && transmissionSig) {
-      const isValid = await this.paypalService.verifyWebhookSignature({
-        authAlgo,
-        certUrl,
-        transmissionId,
-        transmissionSig,
-        transmissionTime,
-        webhookId: '', // Will be fetched from config in service
-        webhookEvent: payload,
-      });
+    if (!authAlgo || !transmissionSig || !transmissionId) {
+      this.logger.warn('[Webhook] PayPal request without required headers - rejected');
+      throw new UnauthorizedException('PayPal webhook headers required');
+    }
 
-      if (!isValid) {
-        return { error: 'Invalid signature' };
-      }
+    const isValid = await this.paypalService.verifyWebhookSignature({
+      authAlgo,
+      certUrl,
+      transmissionId,
+      transmissionSig,
+      transmissionTime,
+      webhookId: this.configService.get<string>('PAYPAL_WEBHOOK_ID', ''),
+      webhookEvent: payload,
+    });
+
+    if (!isValid) {
+      this.logger.warn('[Webhook] PayPal invalid signature - rejected');
+      throw new UnauthorizedException('Invalid PayPal webhook signature');
     }
 
     return this.paymentsService.handlePayPalWebhook(

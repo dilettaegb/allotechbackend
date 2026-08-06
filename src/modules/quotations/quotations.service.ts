@@ -907,6 +907,15 @@ export class QuotationsService {
       });
     }
 
+    // Atomic status transition: ACCEPTED -> AWAITING_PAYMENT (prevents double-payment race condition)
+    const lockResult = await this.prisma.quotation.updateMany({
+      where: { id: quotationId, status: 'ACCEPTED' },
+      data: { status: 'AWAITING_PAYMENT' },
+    });
+    if (lockResult.count === 0) {
+      throw new BadRequestException('Paiement déjà initié pour ce devis');
+    }
+
     // Client is charged the scope-based amount: full devis (labour + materials)
     // or labour only when the client provides the materials themselves — plus a
     // 2.5% mobile-money transfer fee on top.
@@ -917,14 +926,24 @@ export class QuotationsService {
     });
 
     // Initiate PawaPay deposit
-    const pawapayResult = await this.pawaPayService.initiateDeposit({
-      amount,
-      currency: quotation.currency,
-      phoneNumber: dto.phoneNumber,
-      operator: dto.operator,
-      description: `Paiement devis AlloTech`,
-      metadata: { quotationId, needId: quotation.need.id },
-    });
+    let pawapayResult;
+    try {
+      pawapayResult = await this.pawaPayService.initiateDeposit({
+        amount,
+        currency: quotation.currency,
+        phoneNumber: dto.phoneNumber,
+        operator: dto.operator,
+        description: `Paiement devis AlloTech`,
+        metadata: { quotationId, needId: quotation.need.id },
+      });
+    } catch (err) {
+      // Rollback status on payment provider failure
+      await this.prisma.quotation.update({
+        where: { id: quotationId },
+        data: { status: 'ACCEPTED' },
+      });
+      throw err;
+    }
 
     const depositId = pawapayResult.depositId;
 
@@ -949,11 +968,10 @@ export class QuotationsService {
       },
     });
 
-    // Update quotation status
+    // Update quotation with payment reference
     await this.prisma.quotation.update({
       where: { id: quotationId },
       data: {
-        status: 'AWAITING_PAYMENT',
         heldPaymentId: payment.id,
         heldAmount: amount,
       },

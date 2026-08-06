@@ -34,6 +34,7 @@ import {
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { Public } from './decorators/public.decorator';
 import { CurrentUser } from './decorators/current-user.decorator';
+import { Throttle } from '../../common/guards/throttle.guard';
 
 @ApiTags('Authentication')
 @Controller({ path: 'auth', version: '1' })
@@ -46,6 +47,7 @@ export class AuthController {
 
   @Public()
   @Post('register')
+  @Throttle(5, 60)
   @ApiOperation({ summary: 'Register a new user' })
   @ApiResponse({ status: 201, description: 'User registered successfully' })
   @ApiResponse({ status: 409, description: 'Email already registered' })
@@ -55,6 +57,7 @@ export class AuthController {
 
   @Public()
   @Post('login')
+  @Throttle(5, 60)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Login with email and password' })
   @ApiResponse({ status: 200, description: 'Login successful' })
@@ -95,6 +98,7 @@ export class AuthController {
 
   @Public()
   @Post('forgot-password')
+  @Throttle(3, 60)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Request password reset' })
   @ApiResponse({ status: 200, description: 'Reset email sent if account exists' })
@@ -104,6 +108,7 @@ export class AuthController {
 
   @Public()
   @Post('verify-reset-otp')
+  @Throttle(5, 60)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Verify OTP and get temp token for password reset' })
   @ApiResponse({ status: 200, description: 'OTP valid returns tempToken' })

@@ -11,6 +11,7 @@ import {
   MaxFileSizeValidator,
   FileTypeValidator,
   Query,
+  ForbiddenException,
 } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import {
@@ -282,7 +283,15 @@ export class UploadController {
   @Delete()
   @ApiOperation({ summary: 'Delete a file' })
   @ApiResponse({ status: 200, description: 'File deleted' })
-  async deleteFile(@Body() dto: DeleteFileDto) {
+  @ApiResponse({ status: 403, description: 'Not allowed to delete this file' })
+  async deleteFile(
+    @Body() dto: DeleteFileDto,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    const isOwner = await this.uploadService.isFileOwner(dto.fileUrl, user.id);
+    if (!isOwner && user.role !== 'ADMIN') {
+      throw new ForbiddenException('You can only delete your own files');
+    }
     await this.uploadService.deleteFile(dto.fileUrl);
     return { message: 'File deleted successfully' };
   }

@@ -25,7 +25,7 @@ interface AuthenticatedSocket extends Socket {
 @WebSocketGateway({
   namespace: '/messaging',
   cors: {
-    origin: '*',
+    origin: (process.env.CORS_ORIGINS || '').split(',').filter(Boolean),
     credentials: true,
   },
 })

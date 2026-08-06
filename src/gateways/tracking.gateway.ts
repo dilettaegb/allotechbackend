@@ -19,7 +19,10 @@ interface AuthSocket extends Socket {
 
 @WebSocketGateway({
   namespace: '/tracking',
-  cors: { origin: '*', credentials: true },
+  cors: {
+    origin: (process.env.CORS_ORIGINS || '').split(',').filter(Boolean),
+    credentials: true,
+  },
 })
 @Injectable()
 export class TrackingGateway implements OnGatewayConnection, OnGatewayDisconnect {

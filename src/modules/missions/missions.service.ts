@@ -592,68 +592,72 @@ export class MissionsService {
   }
 
   async validateMission(missionId: string, userId: string, dto: ValidateMissionDto) {
-    const mission = await this.prisma.mission.findUnique({
-      where: { id: missionId },
-    });
+    // Transaction to prevent deadlock when both parties validate simultaneously (AUD-034)
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const mission = await tx.mission.findUnique({
+        where: { id: missionId },
+      });
 
-    if (!mission) {
-      throw new NotFoundException('Mission introuvable');
-    }
-
-    if (mission.clientId !== userId && mission.technicianId !== userId) {
-      throw new ForbiddenException('Accès non autorisé');
-    }
-
-    if (mission.status !== 'PENDING_VALIDATION' && mission.status !== 'IN_PROGRESS') {
-      throw new BadRequestException('La mission doit être en attente de validation');
-    }
-
-    const isClient = mission.clientId === userId;
-    const isTechnician = mission.technicianId === userId;
-
-    const updateData: any = {};
-
-    if (isClient) {
-      if (mission.clientValidatedAt) {
-        throw new BadRequestException('Vous avez déjà validé cette mission');
+      if (!mission) {
+        throw new NotFoundException('Mission introuvable');
       }
-      updateData.clientValidatedAt = new Date();
-      updateData.clientNotes = dto.notes;
-    }
 
-    if (isTechnician) {
-      if (mission.technicianValidatedAt) {
-        throw new BadRequestException('Vous avez déjà validé cette mission');
+      if (mission.clientId !== userId && mission.technicianId !== userId) {
+        throw new ForbiddenException('Accès non autorisé');
       }
-      updateData.technicianValidatedAt = new Date();
-      updateData.technicianNotes = dto.notes;
-    }
 
-    // Check if both have now validated
-    const clientValidated = isClient ? true : !!mission.clientValidatedAt;
-    const techValidated = isTechnician ? true : !!mission.technicianValidatedAt;
-
-    if (clientValidated && techValidated) {
-      updateData.status = 'COMPLETED';
-      updateData.completedAt = new Date();
-
-      // Also complete the need (if linked)
-      if (mission.needId) {
-        await this.prisma.need.update({
-          where: { id: mission.needId },
-          data: { status: 'COMPLETED', completedAt: new Date() },
-        });
+      if (mission.status !== 'PENDING_VALIDATION' && mission.status !== 'IN_PROGRESS') {
+        throw new BadRequestException('La mission doit être en attente de validation');
       }
-    } else if (mission.status === 'IN_PROGRESS') {
-      // If first validation, move to PENDING_VALIDATION
-      updateData.status = 'PENDING_VALIDATION';
-    }
 
-    const updated = await this.prisma.mission.update({
-      where: { id: missionId },
-      data: updateData,
-      include: this.missionIncludes(),
-    });
+      const isClient = mission.clientId === userId;
+      const isTechnician = mission.technicianId === userId;
+
+      const updateData: any = {};
+
+      if (isClient) {
+        if (mission.clientValidatedAt) {
+          throw new BadRequestException('Vous avez déjà validé cette mission');
+        }
+        updateData.clientValidatedAt = new Date();
+        updateData.clientNotes = dto.notes;
+      }
+
+      if (isTechnician) {
+        if (mission.technicianValidatedAt) {
+          throw new BadRequestException('Vous avez déjà validé cette mission');
+        }
+        updateData.technicianValidatedAt = new Date();
+        updateData.technicianNotes = dto.notes;
+      }
+
+      // Re-read within transaction to get fresh state
+      const clientValidated = isClient ? true : !!mission.clientValidatedAt;
+      const techValidated = isTechnician ? true : !!mission.technicianValidatedAt;
+
+      if (clientValidated && techValidated) {
+        updateData.status = 'COMPLETED';
+        updateData.completedAt = new Date();
+
+        if (mission.needId) {
+          await tx.need.update({
+            where: { id: mission.needId },
+            data: { status: 'COMPLETED', completedAt: new Date() },
+          });
+        }
+      } else if (mission.status === 'IN_PROGRESS') {
+        updateData.status = 'PENDING_VALIDATION';
+      }
+
+      return tx.mission.update({
+        where: { id: missionId },
+        data: updateData,
+        include: this.missionIncludes(),
+      });
+    }, { isolationLevel: 'Serializable' });
+
+    const mission = await this.prisma.mission.findUnique({ where: { id: missionId } });
+    const isClient = mission!.clientId === userId;
 
     const needTitle = updated.need?.title || 'Mission';
 
@@ -1111,6 +1115,12 @@ export class MissionsService {
     // without having to "start" the mission first.
     if (mission.status !== 'IN_PROGRESS' && mission.status !== 'SCHEDULED') {
       throw new BadRequestException('La mission doit être planifiée ou en cours pour créer un devis sur site');
+    }
+
+    if (!meetsMinimumLabor(dto.laborCost)) {
+      throw new BadRequestException(
+        'Le coût de main d\'oeuvre minimum est de 5000 XAF',
+      );
     }
 
     // Default urgencyLevel to the need's urgency if not provided

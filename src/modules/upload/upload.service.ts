@@ -123,6 +123,12 @@ export class UploadService {
   // FILE DELETION
   // ==========================================
 
+  async isFileOwner(fileUrl: string, userId: string): Promise<boolean> {
+    // File paths are structured as: type/userId/[folder/]filename
+    // Check if the URL contains the userId segment
+    return fileUrl.includes(`/${userId}/`);
+  }
+
   async deleteFile(fileUrl: string): Promise<void> {
     if (this.storageProvider === StorageProvider.FIREBASE) {
       await this.deleteFromFirebase(fileUrl);
@@ -347,6 +353,10 @@ export class UploadService {
   // HELPERS
   // ==========================================
 
+  private sanitizePathSegment(input: string): string {
+    return input.replace(/\.\./g, '').replace(/[\/\\]/g, '').replace(/[^a-zA-Z0-9_\-]/g, '') || 'default';
+  }
+
   private getFilePath(
     type: UploadType,
     userId: string,
@@ -354,9 +364,16 @@ export class UploadService {
     filename?: string,
   ): string {
     const parts = [type, userId];
-    if (folder) parts.push(folder);
+    if (folder) parts.push(this.sanitizePathSegment(folder));
     if (filename) parts.push(filename);
-    return parts.join('/');
+    const filePath = parts.join('/');
+
+    const resolved = path.resolve(this.uploadDir, filePath);
+    if (!resolved.startsWith(path.resolve(this.uploadDir))) {
+      throw new BadRequestException('Invalid file path');
+    }
+
+    return filePath;
   }
 
   private ensureUploadDirExists(): void {
